@@ -2,14 +2,16 @@
 
 Faithful Next.js (App Router) port of vincemaquilang.web.app, configured for Firebase Hosting via static export.
 
+Repo: https://github.com/vincemaquilang/vince-portfolio-next-js.git
+
 ## Setup (first time on a machine)
 
 **Prerequisites:** Node.js (LTS) installed — check with `node -v`. If missing, get it from [nodejs.org](https://nodejs.org).
 
 1. Clone the repo (skip if you already have the folder):
    ```bash
-   git clone https://github.com/vincemaquilang/vince-portfolio.git
-   cd vince-portfolio
+   git clone https://github.com/vincemaquilang/vince-portfolio-next-js.git
+   cd vince-portfolio-next-js
    ```
 
 2. Install dependencies:
