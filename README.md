@@ -27,6 +27,12 @@ Faithful Next.js (App Router) port of vincemaquilang.web.app, configured for Fir
    ```
    Get a free key at [web3forms.com](https://web3forms.com) (just enter your email, no signup).
 
+   `.env.local` is used for both `npm run dev` and `npm run build`, so one file is enough for most cases. If you ever want a separate test key while developing versus the real key that goes live, Next.js also supports:
+   - `.env.development.local` — only loaded by `npm run dev`
+   - `.env.production.local` — only loaded by `npm run build` (i.e. what ends up live)
+
+   Templates for both are in `.env.development.local.example` and `.env.production.local.example` — copy and fill in like above if you want that split. An environment-specific file overrides `.env.local` when both exist.
+
 4. Run it locally:
    ```bash
    npm run dev
