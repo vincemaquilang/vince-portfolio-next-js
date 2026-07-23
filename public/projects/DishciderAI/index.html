@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zxx">
+
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <!-- color of address bar in mobile browser -->
+    <meta name="theme-color" content="#F5C332">
+    <!-- favicon  -->
+    <link rel="shortcut icon" href="img/ui/logo.ico" type="image/x-icon">
+    <!-- font awesome css -->
+    <link rel="stylesheet" href="css/plugins/font-awesome.min.css">
+    <!-- bootstrap css -->
+    <link rel="stylesheet" href="css/plugins/bootstrap.min.css">
+    <!-- swiper css -->
+    <link rel="stylesheet" href="css/plugins/swiper.min.css">
+    <!-- datepicker css -->
+    <link rel="stylesheet" href="css/plugins/datepicker.css">
+    <!-- fancybox css -->
+    <link rel="stylesheet" href="css/plugins/fancybox.min.css">
+    <!-- dishcider css -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- page title -->
+    <title>Dishcider AI</title>
+</head>
+
+<body>
+    <!-- app wrapper -->
+    <div class="sb-app">
+        <!-- click effect -->
+        <div class="sb-click-effect"></div>
+        <!-- loader -->
+        <div class="sb-load"></div>
+        <!-- top bar -->
+        <div class="sb-top-bar-frame">
+            <div class="sb-top-bar-bg"></div>
+            <div class="container">
+                <div class="sb-top-bar">
+                    <a data-no-swup href="index.html" class="sb-logo-frame">
+                        <!-- logo img -->
+                        <img src="img/ui/logo.png" alt="dishcider">
+                    </a>
+                    <!-- menu -->
+                    <div class="sb-right-side">
+                        <nav id="sb-dynamic-menu" class="sb-menu-transition">
+                            <ul class="sb-navigation">
+                                <li class="sb-active sb-has-children">
+                                    <a data-no-swup href="index.html">Home</a>
+                                </li>
+                                <li class="sb-has-children">
+                                    <a data-no-swup href="index.html">Search</a>
+                                    <ul>
+                                        <li><a data-no-swup data-no-swup href="restaurant-finder.html">Restaurants</a></li>
+                                        <li><a data-no-swup href="dishes.html">Dishes</a></li>
+                                    </ul>
+                                </li>
+                                <li>
+                                    <a data-no-swup data-no-swup href="meal-plan.html">Meal Plan</a>
+                                </li>
+                                <li>
+                                    <a data-no-swup href="about.html">About</a>
+                                </li>
+                                <li>
+                                    <a data-no-swup href="contact.html">Contact</a>
+                                </li>
+                                <li>
+                                    <div class="sb-info-btn">
+                                        <img src="img/illustrations/login.png" alt="">
+                                    </div>
+                                </li>
+                            </ul>
+                        </nav>
+                        <div class="sb-buttons-frame">
+                            <!-- menu btn -->
+                            <div class="sb-menu-btn"><span></span></div>
+                            <!-- info btn -->
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- info bar -->
+            <div class="sb-info-bar">
+                <div class="sb-infobar-content">
+                    <div class="sb-ib-title-frame sb-mb-30">
+                        <h4>Contact</h4><i class="fas fa-arrow-down"></i>
+                    </div>
+                    <ul class="sb-list sb-mb-30">
+                        <li><b>Address:</b><span>Montréal, 1510 Rue Sauvé</span></li>
+                        <li><b>Working hours:</b><span>09:00 - 23:00</span></li>
+                        <li><b>Phone:</b><span>+02 (044) 756-X6-52</span></li>
+                        <li><b>Email:</b><span>dishcider@mail.com</span></li>
+                        <li><b>Email:</b><a data-no-swup href="/authenticated-user.html">View Dietary Profile</a></li>
+                    </ul>
+                    <div class="sb-ib-title-frame sb-mb-30">
+                        <h4>Instagram</h4><i class="fas fa-arrow-down"></i>
+                    </div>
+                    <ul class="sb-instagram sb-mb-30">
+                        <li>
+                            <a data-no-swup href="#."><img src="img/instagram/1.jpg" alt="instagram"></a>
+                        </li>
+                        <li>
+                            <a data-no-swup href="#."><img src="img/instagram/2.jpg" alt="instagram"></a>
+                        </li>
+                        <li>
+                            <a data-no-swup href="#."><img src="img/instagram/3.jpg" alt="instagram"></a>
+                        </li>
+                        <li>
+                            <a data-no-swup href="#."><img src="img/instagram/4.jpg" alt="instagram"></a>
+                        </li>
+                        <li>
+                            <a data-no-swup href="#."><img src="img/instagram/5.jpg" alt="instagram"></a>
+                        </li>
+                        <li>
+                            <a data-no-swup href="#."><img src="img/instagram/6.jpg" alt="instagram"></a>
+                        </li>
+                    </ul>
+                    <hr>
+                    <div class="sb-ib-title-frame sb-mb-30">
+                        <h4>Latest publications</h4><i class="fas fa-arrow-down"></i>
+                    </div>
+                    <a data-no-swup href="publication-1.html" class="sb-blog-card sb-blog-card-sm sb-mb-30">
+                        <div class="sb-cover-frame">
+                            <img src="img/blog/1.jpg" alt="cover">
+                        </div>
+                        <div class="sb-blog-card-descr">
+                            <h5 class="sb-mb-5">Simple Homemade Tomato Soup</h5>
+                            <p class="sb-text sb-text-sm">Warm up with a bowl of simple homemade tomato soup, crafted with fresh ingredients for a comforting, flavorful experience.</p>
+                        </div>
+                    </a>
+                    <a data-no-swup href="publication-1.html" class="sb-blog-card sb-blog-card-sm sb-mb-30">
+                        <div class="sb-cover-frame">
+                            <img src="img/blog/2.jpg" alt="cover">
+                        </div>
+                        <div class="sb-blog-card-descr">
+                            <h5 class="sb-mb-5">Thai Coconut Soup with Tofu and Rice</h5>
+                            <p class="sb-text sb-text-sm">Indulge in the rich, aromatic flavors of Thai coconut soup with tofu and rice, a perfect blend of creamy coconut, zesty spices, and hearty tofu.</p>
+                        </div>
+                    </a>
+                    <a data-no-swup href="publication-1.html" class="sb-blog-card sb-blog-card-sm sb-mb-30">
+                        <div class="sb-cover-frame">
+                            <img src="img/blog/3.jpg" alt="cover">
+                        </div>
+                        <div class="sb-blog-card-descr">
+                            <h5 class="sb-mb-5">Croustillant de poisson</h5>
+                            <p class="sb-text sb-text-sm">Savor the perfect crunch of Croustillant de Poisson—golden, crispy fish fillets paired with fresh herbs and a light, flavorful dipping sauce for an unforgettable seafood experience.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="sb-info-bar-footer">
+                    <ul class="sb-social">
+                        <li><a data-no-swup href="#."><i class="fab fa-twitter"></i></a></li>
+                        <li><a data-no-swup href="#."><i class="fab fa-instagram"></i></a></li>
+                        <li><a data-no-swup href="#."><i class="fab fa-facebook-f"></i></a></li>
+                        <li><a data-no-swup href="#."><i class="fab fa-youtube"></i></a></li>
+                    </ul>
+                </div>
+            </div>
+            <!-- info bar end -->
+            <!-- minicart -->
+            <div class="sb-minicart">
+                <div class="sb-minicart-content">
+                    <div class="sb-ib-title-frame sb-mb-30">
+                        <h4>Your order.</h4><i class="fas fa-arrow-down"></i>
+                    </div>
+                    <a data-no-swup href="product.html" class="sb-menu-item sb-menu-item-sm sb-mb-15">
+                        <div class="sb-cover-frame">
+                            <img src="img/menu/4.jpg" alt="product">
+                        </div>
+                        <div class="sb-card-tp">
+                            <h4 class="sb-card-title">Saumon Gravlax</h4>
+                            <div class="sb-price"><sub>$</sub> 9</div>
+                        </div>
+                    </a>
+                    <a data-no-swup href="product.html" class="sb-menu-item sb-menu-item-sm sb-mb-15">
+                        <div class="sb-cover-frame">
+                            <img src="img/menu/1.jpg" alt="product">
+                        </div>
+                        <div class="sb-card-tp">
+                            <h4 class="sb-card-title">Chevrefrit au miel</h4>
+                            <div class="sb-price"><sub>$</sub> 14</div>
+                        </div>
+                    </a>
+                    <a data-no-swup href="product.html" class="sb-menu-item sb-menu-item-sm sb-mb-15">
+                        <div class="sb-cover-frame">
+                            <img src="img/menu/2.jpg" alt="product">
+                        </div>
+                        <div class="sb-card-tp">
+                            <h4 class="sb-card-title">Croustillant de poisson</h4>
+                            <div class="sb-price"><sub>$</sub> 4</div>
+                        </div>
+                    </a>
+                    <a data-no-swup href="product.html" class="sb-menu-item sb-menu-item-sm sb-mb-15">
+                        <div class="sb-cover-frame">
+                            <img src="img/menu/3.jpg" alt="product">
+                        </div>
+                        <div class="sb-card-tp">
+                            <h4 class="sb-card-title">Stracciatella</h4>
+                            <div class="sb-price"><sub>$</sub> 11</div>
+                        </div>
+                    </a>
+                    <a data-no-swup href="product.html" class="sb-menu-item sb-menu-item-sm sb-mb-15">
+                        <div class="sb-cover-frame">
+                            <img src="img/menu/5.jpg" alt="product">
+                        </div>
+                        <div class="sb-card-tp">
+                            <h4 class="sb-card-title">Carpaccio de daurade</h4>
+                            <div class="sb-price"><sub>$</sub> 19</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="sb-minicart-footer">
+                    <!-- button -->
+                    <a data-no-swup href="cart.html" class="sb-btn sb-btn-gray sb-btn-text">
+                        <span>View order</span>
+                    </a>
+                    <!-- button end -->
+                    <!-- button -->
+                    <a data-no-swup href="checkout.html" class="sb-btn sb-btn-text">
+                        <span>Checkout</span>
+                    </a>
+                    <!-- button end -->
+                </div>
+            </div>
+            <!-- minicart end -->
+        </div>
+        <!-- top bar end -->
+
+        <!-- dynamic content -->
+        <div id="sb-dynamic-content" class="sb-transition-fade">
+
+            <!-- banner -->
+            <section class="sb-banner">
+                <div class="sb-bg-1">
+                    <div></div>
+                </div>
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <!-- main title -->
+                            <div class="sb-main-title-frame">
+                                <div class="sb-main-title">
+                                    <span class="sb-suptitle sb-mb-30">Hi, new friend!</span>
+                                    <h1 class="sb-mb-30">We do not <span>cook</span>, <br>we <span>create</span> your <br>food using AI!</h1>
+                                    <p class="sb-text sb-text-lg sb-mb-30">Discover your next favorite meal, tailored <br> to your tastes and lifestyle.</p>
+                                    <!-- button -->
+                                    <a data-no-swup href="dishes.html" class="sb-btn">
+                                        <span class="sb-icon">
+                      <img src="img/ui/icons/menu.svg" alt="icon">
+                    </span>
+                                        <span>Our dishes</span>
+                                    </a>
+                                    <!-- button end -->
+                                    <!-- button -->
+                                    <a data-no-swup href="about.html" class="sb-btn sb-btn-2 sb-btn-gray">
+                                        <span class="sb-icon">
+                      <img src="img/ui/icons/arrow.svg" alt="icon">
+                    </span>
+                                        <span>About us</span>
+                                    </a>
+                                    <!-- button end -->
+                                </div>
+                            </div>
+                            <!-- main title end -->
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="sb-ilustration-fix">
+                                <div class="sb-illustration-1-2">
+                                    <img src="img/illustrations/1.png" alt="food" class="sb-food-1">
+                                    <img src="img/illustrations/2.png" alt="food" class="sb-food-2">
+                                    <img src="img/illustrations/4.png" alt="food" class="sb-food-3">
+                                    <div class="sb-illu-dialog-1"><span>😋</span> Om-nom-nom...</div>
+                                    <div class="sb-illu-dialog-2"><span>🥰</span> Sooooo delicious!</div>
+                                    <div class="sb-cirkle-1"></div>
+                                    <div class="sb-cirkle-2"></div>
+                                    <div class="sb-cirkle-3"></div>
+                                    <div class="sb-cirkle-4"></div>
+                                    <div class="sb-cirkle-5"></div>
+                                    <img src="img/illustrations/3.svg" alt="phones" class="sb-pik-1">
+                                    <img src="img/illustrations/1.svg" alt="phones" class="sb-pik-2">
+                                    <img src="img/illustrations/2.svg" alt="phones" class="sb-pik-3">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- banner end -->
+
+            <!-- About text -->
+            <section class="sb-about-text sb-p-90-0" id="about">
+                <div class="sb-bg-1" style="margin-top: 90px">
+                    <div></div>
+                </div>
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-6 align-self-center">
+                            <div class="sb-illustration-2 sb-mb-90">
+                                <div class="sb-interior-frame">
+                                    <img src="img/gallery/2.jpg" alt="interior" class="sb-interior" style="object-position: center">
+                                </div>
+                                <div class="sb-square"></div>
+                                <div class="sb-cirkle-1"></div>
+                                <div class="sb-cirkle-2"></div>
+                                <div class="sb-cirkle-3"></div>
+                                <div class="sb-cirkle-4"></div>
+                                <div class="sb-experience">
+                                    <div class="sb-exp-content">
+                                        <p class="sb-h1 sb-mb-10">AI</p>
+                                        <p class="sb-h3">Features</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 align-self-center sb-mb-60">
+                            <h2 class="sb-mb-60">We are doing more than <br>you expect with the help of AI</h2>
+                            <p class="sb-text sb-mb-30">Dishcider is your ultimate companion for all things culinary, powered by intelligent AI to make food discovery a delightful experience. Whether you're craving a gourmet meal or a quick recipe for dinner, Dishcider tailors its
+                                recommendations to suit your unique tastes, dietary needs, and preferences. Explore nearby restaurants effortlessly, uncover recipes that match your mood, and enjoy daily meal inspirations crafted just for you. Our platform
+                                goes beyond convenience—it’s about empowering you to make informed and exciting choices for every meal.
+                            </p>
+                            <p class="sb-text sb-mb-60">With Dishcider, every dining decision becomes a step toward discovering new flavors and enjoying food like never before.</p>
+                            <img src="img/ui/signature.png" alt="Signature" class="sb-signature sb-mb-30">
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- About text end -->
+
+            <!-- features -->
+            <section class="sb-features sb-p-0-30">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="sb-features-item sb-mb-60">
+                                <div class="sb-number">01</div>
+                                <div class="sb-feature-text">
+                                    <h3 class="sb-mb-15">Personalized Restaurant Finder</h3>
+                                    <p class="sb-text">"Discover the best dining spots near you with just a click! Whether you're craving comfort food or an exotic dish, Dishcider ensures every restaurant recommendation aligns with your unique tastes and lifestyle."</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="sb-features-item sb-mb-60">
+                                <div class="sb-number">02</div>
+                                <div class="sb-feature-text">
+                                    <h3 class="sb-mb-15">Recipe Explorer</h3>
+                                    <p class="sb-text">"Unleash your inner chef with recipes tailored to your preferences. From quick weeknight dinners to gourmet creations, Dishcider helps you find the perfect recipe for any occasion."</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="sb-features-item sb-mb-60">
+                                <div class="sb-number">03</div>
+                                <div class="sb-feature-text">
+                                    <h3 class="sb-mb-15">Daily Meal Inspirations</h3>
+                                    <p class="sb-text">"Struggling with meal ideas? Dishcider delivers fresh, personalized inspirations to your inbox daily, making every meal a moment of culinary delight."</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="sb-features-item sb-mb-60">
+                                <div class="sb-number">04</div>
+                                <div class="sb-feature-text">
+                                    <h3 class="sb-mb-15">Dietary Profile Management</h3>
+                                    <p class="sb-text">"Your health, your rules—Dishcider’s dietary profile ensures every suggestion respects your restrictions and preferences. From allergies to lifestyle choices, we’ve got you covered!"</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- features end -->
+
+            <!-- short menu -->
+            <section class="sb-short-menu sb-p-0-90">
+                <div class="sb-bg-2">
+                    <div></div>
+                </div>
+                <div class="container">
+                    <div class="sb-group-title sb-mb-30">
+                        <div class="sb-left sb-mb-30">
+                            <h2 class="sb-mb-30">AI <span>generated</span> dishes</h2>
+                            <p class="sb-text">"Discover an AI-curated selection of culinary delights! From savory staples to unique modern twists, explore dishes designed to excite your taste buds and inspire your table."</p>
+                        </div>
+                        <div class="sb-right sb-mb-30">
+                            <!-- slider navigation -->
+                            <div class="sb-slider-nav">
+                                <div class="sb-prev-btn sb-short-menu-prev"><i class="fas fa-arrow-left"></i></div>
+                                <div class="sb-next-btn sb-short-menu-next"><i class="fas fa-arrow-right"></i></div>
+                            </div>
+                            <!-- slider navigation end -->
+                            <!-- button -->
+                            <a data-no-swup href="dishes.html" class="sb-btn">
+                                <span class="sb-icon">
+                  <img src="img/ui/icons/menu.svg" alt="icon">
+                </span>
+                                <span>Full dishes</span>
+                            </a>
+                            <!-- button end -->
+                        </div>
+                    </div>
+                    <div class="swiper-container sb-short-menu-slider-3i">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide">
+                                <a data-no-swup href="/recipe-details.html" class="sb-menu-item">
+                                    <div class="sb-cover-frame">
+                                        <img src="img/menu/1.jpg" alt="product">
+                                    </div>
+                                    <div class="sb-card-tp">
+                                        <h3 class="sb-card-title">Chevrefrit au miel</h3>
+                                    </div>
+                                    <div class="sb-description">
+                                        <p class="sb-text sb-mb-15"><span>Soft goat cheese</span>, <span>Honey</span>, <span>Bread crumbs</span>, <span>Eggs </span>, <span>Fresh herbs </span>, <span>Flour</span>, <span>Mixed greens</span>, <span>Olive oil</span>.</p>
+                                        <ul class="sb-stars">
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                        </ul>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a data-no-swup href="/recipe-details.html" class="sb-menu-item">
+                                    <div class="sb-cover-frame">
+                                        <img src="img/menu/2.jpg" alt="product">
+                                        <div class="sb-badge sb-vegan"><i class="fas fa-leaf"></i> Vegan</div>
+                                    </div>
+                                    <div class="sb-card-tp">
+                                        <h3 class="sb-card-title">Saumon Gravlax</h3>
+                                    </div>
+                                    <div class="sb-description">
+                                        <p class="sb-text sb-mb-15"><span>Salmon Fillets</span>, <span>Salt and Sugar</span>, <span>Spices</span>, <span>Dill</span>, <span>Citrus Zest</span>, <span>Alcohol </span>.</p>
+                                        <ul class="sb-stars">
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                        </ul>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a href="/recipe-details.html" class="sb-menu-item">
+                                    <div class="sb-cover-frame">
+                                        <img src="img/menu/3.jpg" alt="product">
+                                        <div class="sb-badge sb-hot"><i class="fas fa-pepper-hot"></i> Hot</div>
+                                    </div>
+                                    <div class="sb-card-tp">
+                                        <h3 class="sb-card-title">Croustillant de poisson</h3>
+                                    </div>
+                                    <div class="sb-description">
+                                        <p class="sb-text sb-mb-15"><span>Fish fillets</span>, <span>Breadcrumbs</span>, <span>Herbs</span>, <span>Spices</span>, <span>Pastry </span>, <span>Olive oil</span>.</p>
+                                        <ul class="sb-stars">
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                        </ul>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a data-fancybox="menu" data-no-swup href="img/menu/4.jpg" class="sb-menu-item">
+                                    <div class="sb-cover-frame">
+                                        <img src="img/menu/4.jpg" alt="product">
+                                    </div>
+                                    <div class="sb-card-tp">
+                                        <h3 class="sb-card-title">Stracciatella</h3>
+                                        <div class="sb-price"><sub>$</sub> 11</div>
+                                    </div>
+                                    <div class="sb-description">
+                                        <p class="sb-text sb-mb-15"><span>Chicken Broth</span>, <span>Eggs</span>, <span>Parmigiano-Reggiano Cheese</span>, <span>Spinach </span>, <span>Semolina Flour</span>, <span>Black Pepper</span>, <span>Lemon Zest</span>.</p>
+                                        <ul class="sb-stars">
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                        </ul>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="swiper-slide">
+                                <a data-no-swup data-fancybox="menu" data-no-swup href="img/menu/5.jpg" class="sb-menu-item">
+                                    <div class="sb-cover-frame">
+                                        <img src="img/menu/5.jpg" alt="product">
+                                        <div class="sb-badge sb-vegan"><i class="fas fa-leaf"></i> Vegan</div>
+                                    </div>
+                                    <div class="sb-card-tp">
+                                        <h3 class="sb-card-title">Carpaccio de daurade</h3>
+                                        <div class="sb-price"><sub>$</sub> 6</div>
+                                    </div>
+                                    <div class="sb-description">
+                                        <p class="sb-text sb-mb-15"><span>Fresh dorade</span>, <span>Olive oil</span>, <span>Lemon juice</span>, <span>Chopped shallots</span>, <span>5-Spice</span>, <span>Chives </span>, <span>Basil </span>.</p>
+                                        <ul class="sb-stars">
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                        </ul>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- short menu end -->
+
+            <!-- revievs -->
+            <section class="sb-reviews sb-p-0-90">
+                <div class="container">
+                    <div class="sb-group-title sb-mb-30">
+                        <div class="sb-left sb-mb-30">
+                            <h2 class="sb-mb-30">Reviews <span>about</span> us</h2>
+                            <p class="sb-text">Your feedback fuels our passion for excellence. <br> See what people are saying about their journey with <br> Dishcider and how it’s transforming their dining and<br> cooking experiences.</p>
+                        </div>
+                        <div class="sb-right sb-mb-30">
+                            <!-- slider navigation -->
+                            <div class="sb-slider-nav">
+                                <div class="sb-prev-btn sb-reviews-prev"><i class="fas fa-arrow-left"></i></div>
+                                <div class="sb-next-btn sb-reviews-next"><i class="fas fa-arrow-right"></i></div>
+                            </div>
+                            <!-- slider navigation end -->
+                            <!-- button -->
+                            <a data-no-swup href="reviews.html" class="sb-btn">
+                                <span class="sb-icon">
+                  <img src="img/ui/icons/dialog.svg" alt="icon">
+                </span>
+                                <span>All revievs</span>
+                            </a>
+                            <!-- button end -->
+                        </div>
+                    </div>
+                    <div class="swiper-container sb-reviews-slider">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide">
+                                <div class="sb-review-card">
+                                    <div class="sb-review-header sb-mb-15">
+                                        <h4 class="sb-mb-15">Very tasty</h4>
+                                        <ul class="sb-stars">
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                        </ul>
+                                    </div>
+                                    <p class="sb-text sb-mb-15">I’ve tried many food apps, but Dishcider stands out with its personalized touch! It understands my preferences perfectly, whether I’m searching for a new restaurant or quick recipe ideas. The interface is intuitive,
+                                        and the daily meal inspirations make deciding what to eat a breeze. Highly recommended for anyone who loves food!</p>
+                                    <div class="sb-author-frame">
+                                        <div class="sb-avatar-frame">
+                                            <img src="img/faces/1.jpg" alt="Guest">
+                                        </div>
+                                        <h4>Emma Newman</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="sb-review-card">
+                                    <div class="sb-review-header sb-mb-15">
+                                        <h4 class="sb-mb-15">I have lunch here every day</h4>
+                                        <ul class="sb-stars">
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                        </ul>
+                                    </div>
+                                    <p class="sb-text sb-mb-15">Dishcider has completely changed the way I explore food! From finding halal restaurants near me to giving me keto-friendly recipe options, it caters to all my needs effortlessly. The travel food guide was a lifesaver
+                                        during my recent trip—I discovered amazing dishes I’d never have tried otherwise. I can’t imagine planning meals without it anymore!</p>
+                                    <div class="sb-author-frame">
+                                        <div class="sb-avatar-frame">
+                                            <img src="img/faces/2.jpg" alt="Guest">
+                                        </div>
+                                        <h4>Paul Trueman</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="sb-review-card">
+                                    <div class="sb-review-header sb-mb-15">
+                                        <h4 class="sb-mb-15">Great service</h4>
+                                        <ul class="sb-stars">
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li class="sb-empty"><i class="fas fa-star"></i></li>
+                                        </ul>
+                                    </div>
+                                    <p class="sb-text sb-mb-15">As someone with a packed schedule, Dishcider has been a game-changer. The smart shopping assistant helps me plan meals and shop efficiently, saving me so much time. I also love how it keeps track of my dietary restrictions,
+                                        ensuring all the recommendations are spot-on. It’s like having a personal assistant just for food!</p>
+                                    <div class="sb-author-frame">
+                                        <div class="sb-avatar-frame">
+                                            <img src="img/faces/3.jpg" alt="Guest">
+                                        </div>
+                                        <h4>Viktoria Freeman</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="sb-review-card">
+                                    <div class="sb-review-header sb-mb-15">
+                                        <h4 class="sb-mb-15">dishcider is amazing!</h4>
+                                        <ul class="sb-stars">
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                            <li><i class="fas fa-star"></i></li>
+                                        </ul>
+                                    </div>
+                                    <p class="sb-text sb-mb-15">Dishcider feels like it was designed just for me! The recipe explorer is my favorite feature, providing creative and delicious meal ideas that fit my allergies and preferences. I’ve discovered so many new dishes and
+                                        restaurants thanks to this app. It’s reliable, innovative, and makes every meal feel special.</p>
+                                    <div class="sb-author-frame">
+                                        <div class="sb-avatar-frame">
+                                            <img src="img/faces/4.jpg" alt="Guest">
+                                        </div>
+                                        <h4>Audrey Oldman</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- revievs end -->
+
+            <!-- call to action -->
+            <section class="sb-call-to-action">
+                <div class="sb-bg-3"></div>
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-6 align-self-center">
+                            <div class="sb-cta-text">
+                                <h2 class="sb-h1 sb-mb-15">AI Dish Decider</h2>
+                                <p class="sb-text sb-mb-30">
+                                    Your ultimate food companion! AI Dish Decider simplifies meal choices with personalized restaurant recommendations, tailored recipes, and dietary-friendly options, ensuring every bite is perfect.</p>
+                                <!-- button -->
+                                <a data-no-swup href="dishes.html" class="sb-btn">
+                                    <span class="sb-icon">
+                    <img src="img/ui/icons/menu.svg" alt="icon">
+                  </span>
+                                    <span>Our dishes</span>
+                                </a>
+                                <!-- button end -->
+                                <!-- button -->
+                                <a data-no-swup href="about.html" class="sb-btn sb-btn-2 sb-btn-gray">
+                                    <span class="sb-icon">
+                    <img src="img/ui/icons/arrow.svg" alt="icon">
+                  </span>
+                                    <span>About</span>
+                                </a>
+                                <!-- button end -->
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="sb-illustration-8">
+                                <img src="img/illustrations/delivery.png" alt="reserved" class="sb-reserved">
+                                <div class="sb-cirkle-1"></div>
+                                <div class="sb-cirkle-2"></div>
+                                <div class="sb-cirkle-3"></div>
+                                <div class="sb-cirkle-4"></div>
+                                <div class="sb-cirkle-5"></div>
+                                <img src="img/illustrations/2.svg" alt="icon" class="sb-pik-2">
+                                <img src="img/illustrations/3.svg" alt="icon" class="sb-pik-3">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- call to action end -->
+
+            <!-- footer -->
+            <footer>
+                <div class="container">
+                    <div class="sb-footer-frame">
+                        <a data-no-swup href="/" class="sb-logo-frame">
+                            <!-- logo img -->
+                            <img src="img/ui/logo.png" alt="dishcider">
+                        </a>
+                        <ul class="sb-social">
+                            <li><a data-no-swup href="#."><i class="fab fa-twitter"></i></a></li>
+                            <li><a data-no-swup href="#."><i class="fab fa-instagram"></i></a></li>
+                            <li><a data-no-swup href="#."><i class="fab fa-facebook-f"></i></a></li>
+                            <li><a data-no-swup href="#."><i class="fab fa-youtube"></i></a></li>
+                        </ul>
+                        <div class="sb-copy">&copy; Dishcider AI. All Rights Reserved.</div>
+                    </div>
+                </div>
+            </footer>
+            <!-- footer end -->
+        </div>
+        <!-- dynamic content end -->
+
+
+    </div>
+    <!-- app wrapper end -->
+`
+    <!-- jquery js -->
+    <script src="js/plugins/jquery.min.js"></script>
+    <!-- smooth scroll js -->
+    <script src="js/plugins/smooth-scroll.js"></script>
+    <!-- swiper js -->
+    <script src="js/plugins/swiper.min.js"></script>
+    <!-- datepicker js -->
+    <script src="js/plugins/datepicker.js"></script>
+    <!-- isotope js -->
+    <script src="js/plugins/isotope.js"></script>
+    <!-- sticky -->
+    <script src="js/plugins/sticky.js"></script>
+    <!-- mapbox js -->
+    <script src="js/plugins/mapbox.min.js"></script>
+    <!-- fancybox js -->
+    <script src="js/plugins/fancybox.min.js"></script>
+    <!-- dishcider js -->
+    <script src="js/config.js"></script>  
+    <script src="js/main.js"></script>
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+        // TODO: Add SDKs for Firebase products that you want to use
+        // https://firebase.google.com/docs/web/setup#available-libraries
+      
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+          apiKey: "AIzaSyB3_A-YnSFhh4USljc92WHDj__HNCwqdUU",
+          authDomain: "dishcider-ai.firebaseapp.com",
+          projectId: "dishcider-ai",
+          storageBucket: "dishcider-ai.firebasestorage.app",
+          messagingSenderId: "747501734785",
+          appId: "1:747501734785:web:f88f354bed4e9305497680"
+        };
+      
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+      </script>
+
+</body>
+
+</html>
+
