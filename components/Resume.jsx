@@ -1,4 +1,4 @@
-import { education, experience } from '../lib/data';
+import { awards, education, experience } from '../lib/data';
 
 function Timeline({ items }) {
   return (
@@ -29,7 +29,7 @@ export default function Resume() {
                   <h2 className="text-dark mb-3">
                     My <span className="base-color">Resume</span>
                   </h2>
-                  <p className="text-muted">I Am Available For Freelance Projects.</p>
+                  <p className="text-muted">Experience, education and awards. Open to freelance projects.</p>
                 </div>
               </div>
             </div>
@@ -39,6 +39,10 @@ export default function Resume() {
                   <i className="lni-graduation base-color"></i>Education
                 </h3>
                 <Timeline items={education} />
+                <h3 className="text-dark mb-2 mt-5">
+                  <i className="lni-medall base-color"></i>Awards
+                </h3>
+                <Timeline items={awards} />
               </div>
               <div className="col-lg-6">
                 <h3 className="text-dark mb-2 mt-5 mt-lg-0">

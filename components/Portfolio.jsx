@@ -22,7 +22,7 @@ export default function Portfolio() {
                     Creative <span className="base-color">Works</span>
                   </h2>
                   <p className="text-muted mx-auto section-subtitle mt-3">
-                    Meet My Awesome Works and Enjoy
+                    Projects I&apos;ve worked on
                   </p>
                 </div>
               </div>
@@ -56,11 +56,7 @@ export default function Portfolio() {
                     <img
                       src={item.image}
                       className="rounded"
-                      alt={`${item.title} — ${
-                        item.category === 'graphic'
-                          ? 'graphic design work'
-                          : 'web design project'
-                      } by Vince Maquilang`}
+                      alt={`${item.title} — project by Vince Maquilang`}
                       loading="lazy"
                     />
                     <div className="img-overlay text-center">
@@ -99,6 +95,18 @@ export default function Portfolio() {
                         </a>
                       ) : (
                         content
+                      )}
+                    </div>
+                    <div className="portfolio-caption text-left">
+                      <h5 className="text-dark">{item.title}</h5>
+                      {item.role && <p className="portfolio-role">{item.role}</p>}
+                      {item.summary && <p className="text-muted">{item.summary}</p>}
+                      {item.tags && (
+                        <ul aria-label="Tech used">
+                          {item.tags.map((t) => (
+                            <li key={t}>{t}</li>
+                          ))}
+                        </ul>
                       )}
                     </div>
                   </div>

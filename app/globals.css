@@ -207,14 +207,65 @@ body {
   }
 }
 
-/* Section separators: alternate the background shade between sections */
-#portfolio,
-#contact {
+/* Section separators: alternate the background shade between sections
+   (services white, skills shaded, portfolio white, resume shaded, contact white) */
+#skills,
+#resume {
   background-color: #faf6f0;
 }
-.uone-dark #portfolio.bg-dark,
-.uone-dark #contact.bg-dark {
+.uone-dark #skills.bg-dark,
+.uone-dark #resume.bg-dark {
   background-color: #1a1a1b !important;
+}
+
+/* Skills: grouped tag chips (components/Skills.jsx) */
+.skills-grid > [class*='col-'] {
+  display: flex;
+}
+.skills-group {
+  flex: 1;
+  margin-bottom: 30px;
+  padding: 22px 20px;
+  border-radius: 4px;
+  background-color: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.skills-group h5 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.skills-group h5 i {
+  font-size: 22px;
+}
+.skills-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skills-tags li {
+  padding: 4px 11px;
+  border: 1px solid rgba(226, 152, 61, 0.45);
+  border-radius: 20px;
+  background: rgba(226, 152, 61, 0.08);
+  color: #555;
+  font: 500 12.5px/1.5 'Poppins', sans-serif;
+}
+.uone-dark .skills-group {
+  background-color: #2a2a2b;
+}
+.uone-dark .skills-tags li {
+  color: #dbdbdb;
+  background: rgba(226, 152, 61, 0.12);
+}
+
+/* Hero: short professional summary under the typed titles */
+.hero-summary {
+  max-width: 640px;
+  line-height: 1.7;
 }
 
 /* Hero: ID badge on a lanyard (components/Lanyard.jsx) */
@@ -536,4 +587,166 @@ body {
   .lanyard-name {
     font-size: 23px;
   }
+}
+
+/* ------------------------------------------------------------------
+   UI/UX critique fixes
+------------------------------------------------------------------- */
+
+/* Hero text sits on a light panel instead of straight on the photo */
+.hero-panel {
+  padding: 28px 32px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.uone-dark .hero-panel {
+  background: rgba(20, 20, 22, 0.85);
+}
+.hero-panel a.emailLink {
+  color: #0056b3 !important; /* 7:1 on the panel (the default blue was 3.98:1) */
+}
+.uone-dark .hero-panel a.emailLink {
+  color: #7db7ff !important;
+}
+@media (max-width: 991px) {
+  .hero-panel {
+    padding: 22px 18px 10px;
+  }
+}
+
+/* Contrast: brand orange #e2983d is only 2.4:1 on white, so text uses a darker
+   orange in light mode (4.9:1); icons, lines and fills keep the brand orange */
+body:not(.uone-dark) .base-color {
+  color: #a85f12 !important;
+}
+body:not(.uone-dark) i.base-color {
+  color: #e2983d !important;
+}
+body:not(.uone-dark) .text-muted {
+  color: #5f666d !important; /* 5.4:1 on the cream sections (was 4.4:1) */
+}
+/* dark text on orange buttons and the active filter (7.3:1, white was 2.4:1) */
+a.pill-button,
+button.pill-button {
+  color: #1a1a1a;
+  font-weight: 500;
+}
+a.pill-button:hover,
+button.pill-button:hover {
+  color: #fff;
+}
+body .portfolio .portfolio-filter a.active,
+body .portfolio .portfolio-filter a:hover {
+  color: #1a1a1a !important;
+}
+body .color-scheme.text-white {
+  color: #1a1a1a !important;
+}
+
+/* Visible keyboard focus (the theme removes all outlines) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #a85f12 !important;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.uone-dark a:focus-visible,
+.uone-dark button:focus-visible,
+.uone-dark input:focus-visible,
+.uone-dark textarea:focus-visible,
+.uone-dark [tabindex]:focus-visible {
+  outline-color: #e2983d !important;
+}
+.lanyard-card:focus-visible {
+  outline: none !important; /* the badge draws its own ring */
+}
+
+/* Phones and tablets: tap targets at least 44x44px */
+@media (max-width: 991px) {
+  .hero .social-icon a:not(.pill-button),
+  .footer .socails a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .hero .list-inline-item:not(:last-child) {
+    margin-right: 0.25rem;
+  }
+  .emailLink,
+  #contact a[href^='mailto:'] {
+    display: inline-block;
+    padding: 12px 0;
+  }
+  body .portfolio .portfolio-filter li a {
+    padding: 10px 18px;
+  }
+  header .logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  body .color-scheme {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  body .color-scheme.d-none {
+    display: none !important;
+  }
+  #message .close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Portfolio card captions */
+.portfolio-caption {
+  padding: 14px 4px 0;
+}
+.portfolio-caption h5 {
+  margin-bottom: 4px;
+  font-size: 17px;
+}
+.portfolio-caption p {
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.portfolio-caption .portfolio-role {
+  color: #a85f12;
+  font-weight: 600;
+}
+.uone-dark .portfolio-caption .portfolio-role {
+  color: #e2983d;
+}
+.portfolio-caption ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.portfolio-caption li {
+  padding: 2px 9px;
+  border: 1px solid rgba(226, 152, 61, 0.45);
+  border-radius: 20px;
+  background: rgba(226, 152, 61, 0.08);
+  color: #555;
+  font: 500 11.5px/1.6 'Poppins', sans-serif;
+}
+.uone-dark .portfolio-caption li {
+  color: #dbdbdb;
 }
