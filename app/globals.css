@@ -94,3 +94,125 @@ body {
   color: white;
   border: 1px solid #e2983d;
 }
+
+/* Cursor crew: cursors that build each element as it scrolls in (components/CursorCrew.jsx) */
+[data-cc-pending] {
+  clip-path: inset(0 100% 100% 0);
+}
+.cc-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 1500;
+  pointer-events: none;
+}
+.cc-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  will-change: transform;
+}
+.cc-cursor.cc-on {
+  opacity: 1;
+}
+.cc-cursor svg {
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+.cc-tag {
+  position: absolute;
+  left: 14px;
+  top: 18px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  color: #fff;
+  font: 600 11px/1.4 'Poppins', sans-serif;
+  white-space: nowrap;
+}
+.cc-caret {
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: 2px;
+  background: currentColor;
+  display: none;
+}
+.cc-cursor.cc-typing .cc-caret {
+  display: block;
+  animation: cc-blink 0.8s step-end infinite;
+}
+.cc-cursor.cc-typing svg {
+  opacity: 0;
+}
+@keyframes cc-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.cc-box {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 1px solid currentColor;
+}
+.cc-box::before,
+.cc-box::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  border: 1px solid currentColor;
+}
+.cc-box::before {
+  left: -4px;
+  top: -4px;
+}
+.cc-box::after {
+  right: -4px;
+  bottom: -4px;
+}
+.cc-size {
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: #fff;
+  font: 600 10px/1.5 'Poppins', sans-serif;
+  white-space: nowrap;
+}
+
+/* Services: every card the same height (grid rows sized to the tallest card) */
+.services .row > .col-lg-4 {
+  display: flex;
+  flex-direction: column;
+}
+.services .services-item {
+  flex: 1;
+}
+@media (min-width: 992px) {
+  .services .row.mt-4 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+  }
+  .services .row.mt-4 > .col-lg-4 {
+    max-width: none;
+  }
+}
+
+/* Section separators: alternate the background shade between sections */
+#portfolio,
+#contact {
+  background-color: #faf6f0;
+}
+.uone-dark #portfolio.bg-dark,
+.uone-dark #contact.bg-dark {
+  background-color: #1a1a1b !important;
+}
