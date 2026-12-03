@@ -15,7 +15,7 @@ export default function Services() {
                   <h2 className="text-dark mb-3">
                     My <span className="base-color">Services</span>
                   </h2>
-                  <p className="text-muted">Services I Offer To My Clients</p>
+                  <p className="text-muted">Services I offer to clients</p>
                 </div>
               </div>
             </div>

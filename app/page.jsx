@@ -4,6 +4,7 @@ import OverlayMenu from '../components/OverlayMenu';
 import SideNav from '../components/SideNav';
 import Hero from '../components/Hero';
 import Services from '../components/Services';
+import Skills from '../components/Skills';
 import Portfolio from '../components/Portfolio';
 import Resume from '../components/Resume';
 import Contact from '../components/Contact';
@@ -21,6 +22,7 @@ export default function Home() {
         <SideNav />
         <Hero />
         <Services />
+        <Skills />
         <Portfolio />
         <Resume />
         <Contact />
