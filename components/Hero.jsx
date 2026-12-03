@@ -45,26 +45,25 @@ export default function Hero() {
                 </p>
                 <p className="text-dark hero-summary">{summary}</p>
                 <div className="row">
-                  <div className="col-lg-5 col-sm-6 personal-info">
+                  {/* short values in the narrow column, long ones (website, email, address)
+                      in the wide one so they stay on the same line as their label */}
+                  <div className="col-lg-5 col-md-5 personal-info">
                     <p className="text-dark">
                       Birthday : <span className="text-gray"> October 28 1998</span>
                     </p>
                     <p className="text-dark">
-                      Website : <span className="text-gray">vincemaquilang.web.app</span>
+                      Age : <span className="text-gray" id="age">{age}</span>
                     </p>
                     <p className="text-dark">
                       Citizenship : <span className="text-gray">Filipino</span>
                     </p>
                     <p className="text-dark">
-                      Address : <span className="text-gray">Day-as, Cordova, Cebu</span>
+                      Degree : <span className="text-gray">BSIT</span>
                     </p>
                   </div>
-                  <div className="col-lg-5 col-sm-6 personal-info">
+                  <div className="col-lg-7 col-md-7 personal-info">
                     <p className="text-dark">
-                      Age : <span className="text-gray" id="age">{age}</span>
-                    </p>
-                    <p className="text-dark">
-                      Degree : <span className="text-gray">BSIT</span>
+                      Website : <span className="text-gray">vincemaquilang.web.app</span>
                     </p>
                     <p className="text-dark">
                       Email :{' '}
@@ -76,6 +75,9 @@ export default function Hero() {
                           {email || '[Email Protected]'}
                         </a>
                       </span>
+                    </p>
+                    <p className="text-dark">
+                      Address : <span className="text-gray">Day-as, Cordova, Cebu</span>
                     </p>
                     <p className="text-dark">
                       Freelance : <span className="text-gray">Available</span>
