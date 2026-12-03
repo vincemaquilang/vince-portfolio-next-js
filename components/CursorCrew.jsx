@@ -13,21 +13,16 @@ const CREW = [
 ];
 
 // 'type' = text revealed left to right with a caret, 'drag' = box dragged corner to corner.
+// The hero (#home) and body text are never hidden: people should be able to read
+// straight away. Only headings and cards further down get built.
 const TARGETS = [
-  { mode: 'type', selector: '.section h1, .section h2' },
-  {
-    mode: 'type',
-    selector:
-      '.section .text-left > p.text-muted, #home .personal-item > p, #footer .text-center > p',
-  },
+  { mode: 'type', selector: '.section:not(#home) h2' },
   {
     mode: 'drag',
     selector: [
-      '.personal-img',
-      '.personal-info',
-      '#home .social-icon',
       '.section h3',
       '.services-item',
+      '.skills-group',
       '.portfolio-filter',
       '.portfolio-item-content',
       '.timeline li',
@@ -40,6 +35,7 @@ const TARGETS = [
 ];
 
 const START_DELAY = 1300; // wait for the preloader to fade out
+const SPEED = 0.5; // multiplies every animation duration; lower = faster
 
 const ARROW_SVG =
   '<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true">' +
@@ -217,7 +213,7 @@ export default function CursorCrew() {
           reveal(el);
           continue;
         }
-        const pace = queue.length > 6 ? 0.6 : 1;
+        const pace = (queue.length > 6 ? 0.6 : 1) * SPEED;
         if (mode === 'type') await type(cursor, el, rect, pace);
         else await drag(cursor, el, rect, pace);
       }
