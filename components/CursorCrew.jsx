@@ -107,6 +107,8 @@ export default function CursorCrew() {
     const queue = [];
 
     async function moveTo(cursor, x, y, duration, easing = 'cubic-bezier(.5,0,.2,1)') {
+      // keep the arrow and its name tag on screen, or narrow pages scroll sideways
+      x = Math.min(x, window.scrollX + document.documentElement.clientWidth - 64);
       const from = `translate(${cursor.x}px, ${cursor.y}px)`;
       const to = `translate(${x}px, ${y}px)`;
       cursor.x = x;

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { socials, typedStrings } from '../lib/data';
 import { useEmail } from './useEmail';
 import { useTyped } from './useTyped';
+import Lanyard from './Lanyard';
 
 function calculateAge() {
   const birthDate = new Date('1998-10-28');
@@ -33,14 +34,7 @@ export default function Hero() {
             </div>
             <div className="row">
               <div className="col-lg-4">
-                <div className="personal-img">
-                  <img
-                    src="/images/about.jpg"
-                    alt="Portrait of Vince Maquilang, Full Stack Developer"
-                    className="img-thumbnail"
-                    fetchPriority="high"
-                  />
-                </div>
+                <Lanyard alignTo="#home .personal-item h1" />
               </div>
               <div className="col-lg-8 personal-item">
                 <h1 className="text-dark mb-3">I&apos;m Vince Vincent Maquilang</h1>
