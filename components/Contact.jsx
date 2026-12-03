@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useEmail } from './useEmail';
 
 function validateEmail(email) {
   return /\S+@\S+\.\S+/.test(email);
@@ -9,6 +10,7 @@ function validateEmail(email) {
 const WEB3FORMS_ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
 
 export default function Contact() {
+  const email = useEmail();
   const [form, setForm] = useState({ name: '', email: '', comments: '' });
   const [toast, setToast] = useState(null); // { type: 'danger'|'success', text }
   const [sending, setSending] = useState(false);
@@ -79,7 +81,7 @@ export default function Contact() {
                     Get <span className="base-color">In Touch</span>
                   </h2>
                   <p className="text-muted mx-auto section-subtitle mt-3">
-                    Feel Free To Contact Me Any Time
+                    Feel free to contact me any time
                   </p>
                 </div>
               </div>
@@ -87,11 +89,11 @@ export default function Contact() {
             <div className="row mt-5">
               <div className="col-lg-6 text-left">
                 <div className="contact-form">
-                  <h6 className="font-weight-semibold">Let&rsquo;s Get Work With Me </h6>
+                  <h6 className="font-weight-semibold">Let&rsquo;s work together</h6>
                   <p className="text-muted mt-3">
-                    You should work with me because I bring a unique blend of
-                    creativity, expertise, and dedication to every project, ensuring
-                    exceptional results that exceed your expectations.
+                    Need a .NET back-office system, an AI feature in your app, or a
+                    cleaner, faster UI? Tell me what you&rsquo;re building and I&rsquo;ll
+                    get back to you.
                   </p>
                   <div className="mt-4">
                     <p className="mt-2 font-weight-bold">
@@ -104,6 +106,13 @@ export default function Contact() {
                     </p>
                     <p className="mt-2 font-weight-bold">
                       {' '}
+                      Email :{' '}
+                      <a href={email ? `mailto:${email}` : '#'} className="text-muted">
+                        {email || '[Email Protected]'}
+                      </a>
+                    </p>
+                    <p className="mt-2 font-weight-bold">
+                      {' '}
                       Web :{' '}
                       <span className="text-muted">https://vincemaquilang.web.app/</span>
                     </p>
@@ -111,7 +120,7 @@ export default function Contact() {
                 </div>
               </div>
               <div className="col-lg-6 text-left">
-                <h6 className="font-weight-semibold">How can I help you ? </h6>
+                <h6 className="font-weight-semibold">How can I help you?</h6>
                 <form
                   id="contactForm"
                   className="form mt-3"

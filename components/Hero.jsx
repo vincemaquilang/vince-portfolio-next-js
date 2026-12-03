@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { socials, typedStrings } from '../lib/data';
+import { socials, summary, typedStrings } from '../lib/data';
 import { useEmail } from './useEmail';
 import { useTyped } from './useTyped';
 import Lanyard from './Lanyard';
@@ -34,19 +34,20 @@ export default function Hero() {
             </div>
             <div className="row">
               <div className="col-lg-4">
-                <Lanyard alignTo="#home .personal-item h1" />
+                <Lanyard alignTo="#home .hero-panel" />
               </div>
               <div className="col-lg-8 personal-item">
+                <div className="hero-panel">
                 <h1 className="text-dark mb-3">I&apos;m Vince Vincent Maquilang</h1>
                 <p className="text-dark">
-                  <span>A </span>
                   <span className="element">{typed}</span>
                   <span className="typed-cursor">|</span>
                 </p>
+                <p className="text-dark hero-summary">{summary}</p>
                 <div className="row">
                   <div className="col-lg-5 col-sm-6 personal-info">
                     <p className="text-dark">
-                      Birthday : <span className="text-gray"> Octorber 28 1998</span>
+                      Birthday : <span className="text-gray"> October 28 1998</span>
                     </p>
                     <p className="text-dark">
                       Website : <span className="text-gray">vincemaquilang.web.app</span>
@@ -83,21 +84,24 @@ export default function Hero() {
                   <div className="col-lg-12">
                     <ul className="list-inline social-icon mt-2">
                       <li className="list-inline-item">
-                        <a href="/docs/Resume.docx" download>
-                          <button className="pill-button" type="button">
-                            Download CV
-                          </button>
+                        <a
+                          href="/docs/Vince-Maquilang-Resume.pdf"
+                          download="Vince-Maquilang-Resume.pdf"
+                          className="pill-button"
+                        >
+                          Download CV
                         </a>
                       </li>
                       {socials.map((s) => (
                         <li key={s.icon} className="list-inline-item">
-                          <a href={s.href} target="_blank" rel="noreferrer">
-                            <i className={`${s.icon} text-dark`}></i>
+                          <a href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}>
+                            <i className={`${s.icon} text-dark`} aria-hidden="true"></i>
                           </a>
                         </li>
                       ))}
                     </ul>
                   </div>
+                </div>
                 </div>
               </div>
             </div>

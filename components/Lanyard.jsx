@@ -437,10 +437,10 @@ export default function Lanyard({ alignTo }) {
             <div className="lanyard-back-name">Vince Vincent Maquilang</div>
             <div className="lanyard-role">Full Stack Developer · Cebu, PH</div>
             <ul className="lanyard-skills">
-              <li>Next.js</li>
-              <li>Firebase</li>
-              <li>.NET</li>
-              <li>UI / UX</li>
+              <li>C# / .NET</li>
+              <li>SQL Server</li>
+              <li>Angular</li>
+              <li>AI / LLMs</li>
             </ul>
             <p className="lanyard-return">
               If found, please return to
