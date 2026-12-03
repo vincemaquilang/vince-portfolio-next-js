@@ -216,3 +216,324 @@ body {
 .uone-dark #contact.bg-dark {
   background-color: #1a1a1b !important;
 }
+
+/* Hero: ID badge on a lanyard (components/Lanyard.jsx) */
+.lanyard {
+  position: relative;
+  height: 470px;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+}
+.lanyard-strap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lanyard-strap path {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+.lanyard-strap-edge {
+  stroke: #9c5f1c;
+  stroke-width: 26;
+}
+.lanyard-strap-band {
+  stroke: #e2983d;
+  stroke-width: 23;
+}
+.lanyard-strap-text {
+  fill: #fff;
+  font: 700 9px/1 ui-monospace, 'Courier New', monospace;
+  letter-spacing: 2px;
+}
+.lanyard-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 250px;
+  transform-origin: 50% 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  will-change: transform;
+  --sheen: 50%;
+}
+.lanyard:not(.is-ready) .lanyard-card {
+  visibility: hidden;
+}
+.lanyard-card.is-dragging {
+  cursor: grabbing;
+}
+/* clasp: end cap on the strap, swivel hook, split ring through the badge's hole */
+.lanyard-clasp {
+  position: relative;
+  height: 34px;
+  z-index: 3;
+}
+.lanyard-clasp-cap {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  width: 30px;
+  height: 13px;
+  margin-left: -15px;
+  border-radius: 2px 2px 3px 3px;
+  background: linear-gradient(180deg, #2b2b2f, #0d0d0f);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  z-index: 2;
+}
+.lanyard-clasp-hook {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 15px;
+  height: 40px;
+  margin-left: -7.5px;
+  border: 3px solid #26262a;
+  border-radius: 8px;
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.lanyard-clasp-ring {
+  position: absolute;
+  left: 50%;
+  top: 46px;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  border: 3px solid #1c1c1f;
+  border-radius: 50%;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.lanyard-badge {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 16px 14px;
+  border-radius: 16px;
+  color: #fff;
+  background:
+    radial-gradient(120% 70% at 85% 100%, rgba(226, 152, 61, 0.55), transparent 60%),
+    radial-gradient(90% 60% at 0% 60%, rgba(226, 152, 61, 0.25), transparent 70%),
+    #141416;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 40px -12px rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.lanyard-hole {
+  position: absolute;
+  left: 50%;
+  top: 15px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: #050506;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.lanyard-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+  font: 500 12px/1 'Poppins', sans-serif;
+}
+.lanyard-head span:last-child {
+  font: 9px/1 ui-monospace, 'Courier New', monospace;
+  opacity: 0.6;
+}
+.lanyard-photo {
+  height: 205px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+}
+.lanyard-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  pointer-events: none;
+}
+.lanyard-pill {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: #e2983d;
+  color: #1a1a1a;
+  font: 700 8px/1.3 ui-monospace, 'Courier New', monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.lanyard-name {
+  margin-top: 6px;
+  font: 600 28px/1.1 'Poppins', sans-serif;
+}
+.lanyard-role {
+  margin-top: 4px;
+  font: 9px/1.3 ui-monospace, 'Courier New', monospace;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.lanyard-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 18px;
+  font: 8px/1 ui-monospace, 'Courier New', monospace;
+  letter-spacing: 1px;
+  opacity: 0.85;
+}
+.lanyard-barcode {
+  display: flex;
+  gap: 1px;
+  height: 14px;
+}
+.lanyard-barcode i {
+  display: block;
+  background: #fff;
+}
+.lanyard-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.14) 45%,
+    transparent 60%
+  );
+  background-size: 250% 100%;
+  background-position: var(--sheen) 0;
+  mix-blend-mode: screen;
+}
+/* Back of the badge: both faces share one 3D space, the back is turned 180deg */
+.lanyard-card,
+.lanyard-faces {
+  transform-style: preserve-3d;
+}
+.lanyard-card:focus {
+  outline: none;
+}
+.lanyard-card:focus-visible .lanyard-badge {
+  outline: 2px solid #e2983d;
+  outline-offset: 3px;
+}
+.lanyard-faces {
+  position: relative;
+}
+.lanyard-faces > .lanyard-badge {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.lanyard-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(120% 70% at 15% 100%, rgba(226, 152, 61, 0.55), transparent 60%),
+    radial-gradient(90% 60% at 100% 30%, rgba(226, 152, 61, 0.22), transparent 70%),
+    #141416;
+}
+.lanyard-monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  margin: 18px auto 14px;
+  border-radius: 50%;
+  background: #e2983d;
+  color: #141416;
+  font: 700 52px/1 'Poppins', sans-serif;
+  box-shadow: 0 0 0 6px rgba(226, 152, 61, 0.2);
+}
+.lanyard-back-name {
+  text-align: center;
+  font: 600 17px/1.25 'Poppins', sans-serif;
+}
+.lanyard-back .lanyard-role {
+  text-align: center;
+}
+.lanyard-skills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lanyard-skills li {
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  font: 8px/1.3 ui-monospace, 'Courier New', monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.lanyard-return {
+  margin: 16px 0 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+  font: 8px/1.6 ui-monospace, 'Courier New', monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.lanyard-back .lanyard-foot {
+  margin-top: auto;
+}
+
+/* a flung badge must not widen the page; the strap still runs up past the top */
+.hero {
+  overflow-x: clip;
+}
+
+/* Tablet and phone: badge sits centred above the name, a little smaller */
+@media (max-width: 991px) {
+  .lanyard {
+    height: 440px; /* replaced by the exact height once the badge is measured */
+  }
+  .lanyard-card {
+    width: 220px;
+  }
+  /* narrower card: title row drops below the hole instead of running into it */
+  .lanyard-badge {
+    padding-top: 34px;
+  }
+  .lanyard-photo {
+    height: 175px;
+  }
+  .lanyard-name {
+    font-size: 25px;
+  }
+  .lanyard-monogram {
+    width: 80px;
+    height: 80px;
+    margin: 14px auto 12px;
+    font-size: 44px;
+  }
+  .lanyard-back-name {
+    font-size: 15px;
+  }
+  .lanyard-skills,
+  .lanyard-return {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 575px) {
+  .lanyard-card {
+    width: 205px;
+  }
+  .lanyard-photo {
+    height: 160px;
+  }
+  .lanyard-name {
+    font-size: 23px;
+  }
+}
