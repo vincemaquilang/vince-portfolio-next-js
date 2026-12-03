@@ -9,6 +9,7 @@ import Resume from '../components/Resume';
 import Contact from '../components/Contact';
 import Footer from '../components/Footer';
 import ColorScheme from '../components/ColorScheme';
+import CursorCrew from '../components/CursorCrew';
 
 export default function Home() {
   return (
@@ -26,6 +27,7 @@ export default function Home() {
         <Footer />
         <ColorScheme />
       </div>
+      <CursorCrew />
     </>
   );
 }
