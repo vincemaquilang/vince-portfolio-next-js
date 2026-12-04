@@ -3,9 +3,77 @@
 import { useState } from 'react';
 import { portfolioItems, portfolioFilters } from '../lib/data';
 
+// Live sites first (large cards), then the rest; numbers follow this order.
+const ordered = [
+  ...portfolioItems.filter((p) => p.featured),
+  ...portfolioItems.filter((p) => !p.featured),
+];
+
+const KIND = { client: 'Client work', project: 'Web project' };
+
+// What the little browser bar shows: the site's domain, or "Live demo" for the
+// concept sites hosted inside this portfolio.
+function addressOf(href) {
+  if (!href.startsWith('http')) return 'Live demo';
+  return new URL(href).hostname.replace(/^www\./, '');
+}
+
+function count(filter) {
+  return filter === '*' ? ordered.length : ordered.filter((p) => p.category === filter).length;
+}
+
+function WorkCard({ item, number, order, animate }) {
+  return (
+    <article
+      className={`work-card${item.featured ? ' work-card--featured' : ''}${animate ? ' work-in' : ''}`}
+      style={{ '--order': order }}
+    >
+      <div className="work-media">
+        <div className="work-chrome" aria-hidden="true">
+          <span className="work-dots">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="work-address">{addressOf(item.href)}</span>
+        </div>
+        <div className="work-shot">
+          <img src={item.image} alt={`Screenshot of ${item.title}`} loading="lazy" />
+          <span className="work-visit" aria-hidden="true">
+            Visit site <span>↗</span>
+          </span>
+        </div>
+      </div>
+      <div className="work-body">
+        <p className="work-meta">
+          <span className="work-number">{String(number).padStart(2, '0')}</span>
+          {KIND[item.category]}
+        </p>
+        <h3 className="work-title">
+          {/* the link stretches over the whole card */}
+          <a href={item.href} target="_blank" rel="noopener noreferrer">
+            {item.title}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </h3>
+        {item.role && <p className="work-role">{item.role}</p>}
+        {item.summary && <p className="work-summary text-muted">{item.summary}</p>}
+        {item.tags && (
+          <ul className="work-tags" aria-label="Tech used">
+            {item.tags.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </article>
+  );
+}
+
 export default function Portfolio() {
   const [filter, setFilter] = useState('*');
-  const [lightbox, setLightbox] = useState(null); // image src or null
+  const [changed, setChanged] = useState(false); // animate cards only after a filter change
+  const shown = ordered.filter((p) => filter === '*' || p.category === filter);
 
   return (
     <section id="portfolio" className="section pp-scrollable portfolio">
@@ -27,108 +95,52 @@ export default function Portfolio() {
                 </div>
               </div>
             </div>
-            <div className="row mt-4">
-              <ul
-                id="portfolio-filter"
-                className="list-unstyled list-inline mb-0 col-lg-12 text-left portfolio-filter"
-              >
-                {portfolioFilters.map((f) => (
-                  <li key={f.filter} className="list-inline-item">
-                    <a
-                      href="#!"
-                      className={`my-1 ${filter === f.filter ? 'active' : ''}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setFilter(f.filter);
-                      }}
-                    >
-                      {f.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="portfolio-items mt-4 row">
-              {portfolioItems.map((item) => {
-                const visible = filter === '*' || item.category === filter;
-                const content = (
-                  <>
-                    <img
-                      src={item.image}
-                      className="rounded"
-                      alt={`${item.title} — project by Vince Maquilang`}
-                      loading="lazy"
-                    />
-                    <div className="img-overlay text-center">
-                      <div className="img-overlay-content">
-                        {item.zoom && (
-                          <div className="portfolio-icon">
-                            <a
-                              href="#!"
-                              className="js-zoom-gallery"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                setLightbox(item.image);
-                              }}
-                            >
-                              <i className="lni-search"></i>
-                            </a>
-                          </div>
-                        )}
-                        <h5 className="text-white mt-3 mb-0">{item.title}</h5>
-                      </div>
-                    </div>
-                  </>
-                );
 
-                return (
-                  <div
-                    key={item.title}
-                    className={`col-lg-4 portfolio-item my-3 ${item.category} ${
-                      visible ? '' : 'filtered-out'
-                    }`}
-                  >
-                    <div className="portfolio-item-content">
-                      {item.href ? (
-                        <a href={item.href} target="_blank" rel="noreferrer">
-                          {content}
-                        </a>
-                      ) : (
-                        content
-                      )}
-                    </div>
-                    <div className="portfolio-caption text-left">
-                      <h5 className="text-dark">{item.title}</h5>
-                      {item.role && <p className="portfolio-role">{item.role}</p>}
-                      {item.summary && <p className="text-muted">{item.summary}</p>}
-                      {item.tags && (
-                        <ul aria-label="Tech used">
-                          {item.tags.map((t) => (
-                            <li key={t}>{t}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="works-filter mt-4" role="group" aria-label="Filter projects">
+              {portfolioFilters.map((f) => (
+                <button
+                  key={f.filter}
+                  type="button"
+                  aria-pressed={filter === f.filter}
+                  onClick={() => {
+                    setFilter(f.filter);
+                    setChanged(true);
+                  }}
+                >
+                  {f.label}
+                  <span className="works-count">{count(f.filter)}</span>
+                </button>
+              ))}
+            </div>
+
+            <div key={filter} className={`works-grid works-grid--${filter === '*' ? 'all' : filter}`}>
+              {shown.map((item, i) => (
+                <WorkCard
+                  key={item.title}
+                  item={item}
+                  number={ordered.indexOf(item) + 1}
+                  order={i}
+                  animate={changed}
+                />
+              ))}
+              <a
+                href="#contact"
+                className={`work-cta${changed ? ' work-in' : ''}`}
+                style={{ '--order': shown.length }}
+              >
+                <span className="work-cta-kicker">Your project here</span>
+                <span className="work-cta-title">Have something in mind?</span>
+                <span className="work-cta-text">
+                  A new site, a dashboard or an AI feature for an app you already run.
+                </span>
+                <span className="work-cta-button">
+                  Let&apos;s talk <span aria-hidden="true">→</span>
+                </span>
+              </a>
             </div>
           </div>
         </div>
       </div>
-
-      {lightbox && (
-        <div className="lightbox-overlay" onClick={() => setLightbox(null)}>
-          <button
-            className="lightbox-close"
-            aria-label="Close"
-            onClick={() => setLightbox(null)}
-          >
-            ×
-          </button>
-          <img src={lightbox} alt="Portfolio work" />
-        </div>
-      )}
     </section>
   );
 }
