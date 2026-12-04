@@ -53,16 +53,49 @@ html.intro-pending .intro-cover,
   pointer-events: none;
 }
 
-/* ---- Skip: visible from the first frame, works before hydration */
+/* ---- Skip: visible from the first frame, works before hydration; sound toggle beside it */
 html.intro-pending .intro-skip,
 .intro.is-active:not(.is-leaving) .intro-skip {
   display: inline-flex;
 }
-.intro-skip {
+.intro-controls {
   position: fixed;
   top: 16px;
   right: 16px;
   z-index: 10001;
+  display: flex;
+  gap: 8px;
+}
+.intro-sound {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(10, 9, 18, 0.45);
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.intro-sound:hover {
+  background: rgba(10, 9, 18, 0.7);
+  color: #fff;
+}
+.intro-sound[aria-pressed='true'] {
+  border-color: rgba(226, 152, 61, 0.8);
+  color: #ffc47a;
+}
+.intro-sound:focus-visible {
+  outline: 2px solid #ffd59a;
+  outline-offset: 3px;
+}
+.intro.is-leaving .intro-sound {
+  display: none;
+}
+.intro-skip {
   align-items: center;
   min-height: 44px;
   padding: 0 18px;
