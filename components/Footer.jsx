@@ -32,7 +32,7 @@ export default function Footer() {
             </ul>
             <p className="pl-3 text-dark">Copyright © <span id="year">{year}</span></p>
             <p className="replay-intro-wrap">
-              <a href="/?intro=1" className="replay-intro">
+              <a href="/" className="replay-intro">
                 Replay intro
               </a>
             </p>

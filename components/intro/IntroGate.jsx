@@ -10,12 +10,11 @@ import {
   horizonFraction,
   isParolSeason,
   manilaHours,
-  SEEN_KEY,
 } from './introLayout';
 
 // "Dusk Lanterns": a skippable 3D gateway in front of the portfolio. The site underneath
-// is server-rendered as always; this only covers it on a first visit (see the head
-// script in app/layout.jsx) and then dissolves into the hero photo.
+// is server-rendered as always; this covers it on load (see the head script in
+// app/layout.jsx) and then dissolves into the hero photo.
 // All text and controls are HTML here; IntroScene only draws.
 
 const IntroScene = dynamic(() => import('./IntroScene'), { ssr: false });
@@ -55,8 +54,7 @@ function params() {
   const q = new URLSearchParams(window.location.search);
   const num = (k) => (q.has(k) && !Number.isNaN(Number(q.get(k))) ? Number(q.get(k)) : null);
   return {
-    forced: q.get('intro') === '1',
-    sky: num('sky'), // preview another hour: ?intro=1&sky=21.5
+    sky: num('sky'), // preview another hour: ?sky=21.5
     parol: q.has('parol') ? q.get('parol') === '1' : null,
     pose: q.get('pose'),
   };
@@ -74,13 +72,6 @@ export function heroFrame() {
   const w = (hero?.offsetWidth || window.innerWidth) - bar;
   const h = Math.max(hero?.offsetHeight || 0, window.innerHeight);
   return { width: w, height: h };
-}
-
-function cleanUrl() {
-  const url = new URL(window.location.href);
-  if (!url.searchParams.has('intro')) return;
-  ['intro', 'sky', 'parol', 'pose'].forEach((k) => url.searchParams.delete(k));
-  window.history.replaceState(null, '', url.pathname + url.search + url.hash);
 }
 
 export default function IntroGate() {
@@ -115,18 +106,12 @@ export default function IntroGate() {
       return;
     }
     const p = params();
-    const save = !!navigator.connection?.saveData;
-    if (!canUse3D() || (save && !p.forced)) {
+    if (!canUse3D() || navigator.connection?.saveData) {
       revealSite(false);
       setStatus('off');
       return;
     }
     window.__introGate = true;
-    try {
-      localStorage.setItem(SEEN_KEY, '1');
-    } catch {
-      // private mode: the intro may show again next time, which is fine
-    }
     const hours = p.sky ?? manilaHours();
     setOpts({
       hours,
@@ -191,7 +176,6 @@ export default function IntroGate() {
       setSceneOn(false); // releases WebGL before the lanyard mounts its own canvas
       document.getElementById('pagepiling')?.removeAttribute('inert');
       window.scrollTo(0, 0);
-      cleanUrl();
       window.__introGate = false;
       revealSite(true);
       setStatus('leaving');

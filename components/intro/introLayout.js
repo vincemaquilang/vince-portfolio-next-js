@@ -2,8 +2,6 @@
 // (to draw the typed horizon before the 3D chunk arrives) and so does the scene.
 // World: water is the y = 0 plane, the camera looks toward -z, units are roughly metres.
 
-export const SEEN_KEY = 'vm-intro-seen';
-
 // Explore pose: eye height above the water, looking across the lake.
 export const EXPLORE = {
   pos: [0, 2.4, 14],
