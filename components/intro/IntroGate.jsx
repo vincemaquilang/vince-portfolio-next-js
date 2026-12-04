@@ -5,6 +5,7 @@ import { Component, useCallback, useEffect, useMemo, useRef, useState } from 're
 import { portfolioItems } from '../../lib/data';
 import canUse3D from '../canUse3D';
 import { revealSite } from '../siteReveal';
+import { readSoundPref, startLakeAmbience, writeSoundPref } from './lakeAmbience';
 import {
   formatManila,
   horizonFraction,
@@ -34,6 +35,20 @@ const ARROW = (
       strokeWidth="1.4"
       strokeLinejoin="round"
     />
+  </svg>
+);
+
+const SPEAKER = (on) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none" />
+    {on ? (
+      <>
+        <path d="M16.5 8.5a5 5 0 0 1 0 7" />
+        <path d="M19 6a8.5 8.5 0 0 1 0 12" />
+      </>
+    ) : (
+      <path d="M17 9.5l5 5M22 9.5l-5 5" />
+    )}
   </svg>
 );
 
@@ -89,6 +104,8 @@ export default function IntroGate() {
   const [clock, setClock] = useState('');
   const [touch, setTouch] = useState(false);
   const [stageEl, setStageEl] = useState(null);
+  const [sound, setSound] = useState(false);
+  const audioRef = useRef(null);
   const rootRef = useRef(null);
   const cardRef = useRef(null);
   const openerRef = useRef(null);
@@ -121,6 +138,7 @@ export default function IntroGate() {
     });
     setClock(formatManila(hours));
     setTouch(window.matchMedia('(pointer: coarse)').matches);
+    setSound(readSoundPref());
     document.getElementById('pagepiling')?.setAttribute('inert', '');
     setStatus('active');
     setSceneOn(true);
@@ -167,11 +185,45 @@ export default function IntroGate() {
     return () => clearInterval(t);
   }, [status]);
 
+  // ---- ambient sound: off by default; the AudioContext is only made from a gesture
+  const stopSound = useCallback((fade) => {
+    audioRef.current?.stop(fade);
+    audioRef.current = null;
+  }, []);
+
+  const toggleSound = useCallback(() => {
+    const next = !sound;
+    setSound(next);
+    writeSoundPref(next);
+    if (next && !audioRef.current) audioRef.current = startLakeAmbience();
+    if (!next) stopSound(0.4);
+  }, [sound, stopSound]);
+
+  // a remembered "on" can't autoplay: start on the first click or key in the intro
+  // (but not on Skip, Enter or Esc, which leave it)
+  useEffect(() => {
+    if (status !== 'active' || !sound || audioRef.current) return;
+    const root = rootRef.current;
+    const begin = (e) => {
+      if (e.key === 'Escape' || e.target.closest?.('[data-intro-skip], .intro-enter, .intro-sound')) return;
+      if (!audioRef.current && !leavingRef.current) audioRef.current = startLakeAmbience();
+    };
+    root?.addEventListener('pointerdown', begin);
+    root?.addEventListener('keydown', begin);
+    return () => {
+      root?.removeEventListener('pointerdown', begin);
+      root?.removeEventListener('keydown', begin);
+    };
+  }, [status, sound]);
+
+  useEffect(() => () => stopSound(0.2), [stopSound]);
+
   // ---- leaving
   const finish = useCallback(
     (fast) => {
       if (leavingRef.current) return;
       leavingRef.current = true;
+      stopSound(fast ? 0.4 : 0.6);
       setFocus(null);
       setSceneOn(false); // releases WebGL before the lanyard mounts its own canvas
       document.getElementById('pagepiling')?.removeAttribute('inert');
@@ -184,7 +236,7 @@ export default function IntroGate() {
         document.activeElement.blur();
       }
     },
-    []
+    [stopSound]
   );
 
   const skip = useCallback(() => finish(true), [finish]);
@@ -197,8 +249,9 @@ export default function IntroGate() {
     }
     setFocus(null);
     bridge.photoFrame = heroFrame();
+    stopSound(2.4); // fade out over the glide
     setPhase('exit');
-  }, [phase, ready, opts, finish, bridge]);
+  }, [phase, ready, opts, finish, bridge, stopSound]);
 
   // camera has landed on the photo framing: show the real photo, then the page
   const onExitDone = useCallback(() => {
@@ -305,9 +358,23 @@ export default function IntroGate() {
   return (
     <div className={rootClass} ref={rootRef} role="region" aria-label="Intro: projects as lanterns on a lake">
       <div className="intro-cover" aria-hidden="true" />
-      <button type="button" className="intro-skip" data-intro-skip onClick={skip}>
-        Skip intro
-      </button>
+      <div className="intro-controls">
+        {status === 'active' && (
+          <button
+            type="button"
+            className="intro-sound"
+            aria-pressed={sound}
+            aria-label={sound ? 'Sound on' : 'Sound off'}
+            title={sound ? 'Sound on' : 'Sound off'}
+            onClick={toggleSound}
+          >
+            {SPEAKER(sound)}
+          </button>
+        )}
+        <button type="button" className="intro-skip" data-intro-skip onClick={skip}>
+          Skip intro
+        </button>
+      </div>
 
       {status !== 'pending' && opts && (
         <>
