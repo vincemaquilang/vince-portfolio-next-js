@@ -231,7 +231,7 @@ export const HILL_LAYERS = [
 // Water: noise waves, Fresnel to the sky, analytic lantern reflections, ripples
 // ---------------------------------------------------------------------------
 
-export const MAX_LIGHTS = 8;
+export const MAX_LIGHTS = 10;
 export const MAX_RIPPLES = 4;
 
 export const waterVertex = /* glsl */ `

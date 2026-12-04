@@ -596,7 +596,8 @@ function Director({ world, bridge, phase, focus, stageEl, tier, setTier, onReady
       // hit area and label height follow the lantern's size on screen
       const d = Math.max(0.5, L.cur[i].distanceTo(camera.position));
       const r = Math.round(((L.scale[i] * 0.55) / (d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))) * (size.height / 2));
-      const hit = Math.max(64, r * 2 + 12);
+      // portrait phones fit nine lanterns across: a smaller floor keeps taps apart (still over 44px)
+      const hit = Math.max(size.width < size.height ? 48 : 64, r * 2 + 12);
       if (el._hit !== hit) {
         el._hit = hit;
         el.style.setProperty('--hit', `${hit}px`);
