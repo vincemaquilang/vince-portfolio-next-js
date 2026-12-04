@@ -3,6 +3,8 @@
 import dynamic from 'next/dynamic';
 import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Lanyard from './Lanyard';
+import canUse3D from './canUse3D';
+import { whenRevealed } from './siteReveal';
 
 // Picks the 3D lanyard (three.js) when the browser can run it, otherwise the CSS one.
 // The 3D scene is loaded on demand so three.js stays out of the first page load.
@@ -13,16 +15,6 @@ const PX = 100; // keep in step with LanyardScene
 const CLASP_PX = 30;
 const ANCHOR_PX = -80; // strap anchor sits this far above the top of the section
 const NAME_ROOM = 150; // strap that must show below the header so the name on it is readable
-
-function canUse3D() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
 
 class SceneBoundary extends Component {
   state = { failed: false };
@@ -49,6 +41,9 @@ function Stage({ alignTo, onFail }) {
   const [section, setSection] = useState(null);
   const [layout, setLayout] = useState(null);
   const [visible, setVisible] = useState(true);
+  // only one WebGL context at a time: the intro's canvas is gone before this one mounts
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => whenRevealed(() => setRevealed(true), 0, 0), []);
 
   const measure = useCallback(() => {
     const wrap = wrapRef.current;
@@ -117,7 +112,7 @@ function Stage({ alignTo, onFail }) {
         }
       }}
     >
-      {layout && section && (
+      {revealed && layout && section && (
         <div className="lanyard3d-stage" style={layout.stage}>
           <SceneBoundary onFail={onFail}>
             <LanyardScene layout={layout} eventSource={section} controls={controls} visible={visible} />
