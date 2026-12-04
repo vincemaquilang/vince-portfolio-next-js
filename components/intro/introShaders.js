@@ -9,8 +9,8 @@ import * as THREE from 'three';
 
 // [hour, zenith, mid, low, horizon, sun elevation (deg), stars, lantern boost, fireflies]
 const KEYS = [
-  [0, '#05070f', '#0b1024', '#141a36', '#20243f', -40, 1, 1.35, 1],
-  [4.6, '#070a16', '#0f142c', '#1a1f3c', '#2a2a48', -14, 1, 1.35, 1],
+  [0, '#05070f', '#0d1330', '#1a2148', '#2c2f55', -40, 1, 1.35, 1],
+  [4.6, '#070a16', '#10173a', '#1e2448', '#33325a', -14, 1, 1.35, 1],
   [5.4, '#141c3c', '#3d3b66', '#8a6a8a', '#d79a83', -5, 0.45, 1.2, 0.7],
   [6.2, '#3a5288', '#8d8fb8', '#e6b0a0', '#f6c793', 4, 0, 1, 0.2],
   [8, '#4a78b0', '#8fb0d0', '#e8d2b0', '#f3dcb2', 22, 0, 0.8, 0],
@@ -19,8 +19,8 @@ const KEYS = [
   [17.2, '#2b3463', '#6b4f70', '#d08a4e', '#eea65a', 7, 0, 1, 0.4],
   [18, '#1b1d3a', '#5b3f63', '#c9733a', '#e2983d', 1.2, 0.05, 1.1, 0.8],
   [18.7, '#111430', '#3a2f55', '#8a4f48', '#c47a45', -5, 0.4, 1.25, 1],
-  [19.6, '#070a1a', '#10142c', '#1e2140', '#34304a', -15, 1, 1.35, 1],
-  [24, '#05070f', '#0b1024', '#141a36', '#20243f', -40, 1, 1.35, 1],
+  [19.6, '#070a1a', '#111737', '#22264a', '#3a3558', -15, 1, 1.35, 1],
+  [24, '#05070f', '#0d1330', '#1a2148', '#2c2f55', -40, 1, 1.35, 1],
 ].map(([h, ...rest]) => [h, ...rest.slice(0, 4).map((c) => new THREE.Color(c)), ...rest.slice(4)]);
 
 const SUN_AZIMUTH = -0.32; // radians, a little left of straight ahead
@@ -117,14 +117,14 @@ const SKY_FN = /* glsl */ `
       vec3 p = dir * 160.0;
       vec3 cell = floor(p);
       float r = hash13(cell);
-      if (r > 0.985) {
+      if (r > 0.975) {
         vec3 c = cell + 0.5 + (vec3(hash13(cell + 1.7), hash13(cell + 3.1), hash13(cell + 5.3)) - 0.5) * 0.6;
         float d = length(p - c);
         float tw = 0.6 + 0.4 * sin(uTime * (1.5 + r * 4.0) + r * 40.0);
-        col += vec3(1.0, 0.95, 0.85) * smoothstep(0.16, 0.0, d) * tw * uStars * smoothstep(0.02, 0.2, h);
+        col += vec3(1.0, 0.95, 0.85) * smoothstep(0.24, 0.0, d) * tw * 1.4 * uStars * smoothstep(0.02, 0.2, h);
       }
       // moon
-      vec3 moonDir = normalize(vec3(0.42, 0.34, -0.84));
+      vec3 moonDir = normalize(vec3(0.3, 0.24, -0.92));
       float md = dot(dir, moonDir);
       col += vec3(0.95, 0.92, 0.82) * (smoothstep(0.99955, 0.99975, md) * 0.9 + pow(max(md, 0.0), 200.0) * 0.12) * uStars;
     }
@@ -434,12 +434,13 @@ export const lanternFragment = /* glsl */ `
       // paper shell: brightest where it faces you, ribs, dark caps top and bottom
       float ang = atan(vLocal.x, vLocal.z);
       float ribs = 0.86 + 0.14 * smoothstep(0.0, 0.3, abs(sin(ang * 6.0)));
-      col = mix(vColor * 0.55, vec3(1.0, 0.92, 0.72), pow(facing, 1.6));
+      col = mix(vColor * 0.6, vec3(1.0, 0.84, 0.58), pow(facing, 1.6));
       col *= ribs;
       float cap = smoothstep(0.4, 0.47, abs(vLocal.y));
       col = mix(col, vec3(0.18, 0.06, 0.03), cap);
     }
-    gl_FragColor = vec4(col * vGlow, 1.0);
+    // soft exposure curve so bright lanterns keep their colour instead of clipping to white
+    gl_FragColor = vec4(1.0 - exp(-col * vGlow * 1.25), 1.0);
   }
 `;
 

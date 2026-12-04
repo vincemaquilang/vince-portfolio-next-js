@@ -582,6 +582,8 @@ function Director({ world, bridge, phase, focus, stageEl, tier, setTier, onReady
 
     // ---- place the gate's lantern buttons over the lanterns
     const btns = bridge.buttons;
+    let centred = -1;
+    let best = Infinity;
     for (let i = 0; i < L.count; i++) {
       const el = btns[i];
       if (!el) continue;
@@ -599,7 +601,17 @@ function Director({ world, bridge, phase, focus, stageEl, tier, setTier, onReady
         el._hit = hit;
         el.style.setProperty('--hit', `${hit}px`);
       }
+      const off = Math.abs(x - size.width / 2);
+      if (i < L.count - 1 && !behind && off < best && off < size.width * 0.3) {
+        best = off;
+        centred = i;
+      }
     }
+    // on touch screens only the lantern nearest the middle shows its name
+    // (re-applied when React re-renders a button's className)
+    if (centred !== bridge.centred) btns[bridge.centred]?.classList.remove('is-centred');
+    if (centred >= 0 && !btns[centred]?.classList.contains('is-centred')) btns[centred]?.classList.add('is-centred');
+    bridge.centred = centred;
 
     s.frames++;
     if (s.frames === 3 && !s.ready) {

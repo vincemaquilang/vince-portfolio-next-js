@@ -159,9 +159,11 @@ html.intro-pending .intro-skip,
   transform: translate(-50%, 0);
 }
 .intro.is-touch .intro-lantern-label {
-  opacity: 0.9;
-  font-size: 12px;
-  padding: 4px 9px;
+  font-size: 13px;
+  padding: 4px 10px;
+}
+.intro.is-touch .intro-lantern.is-centred .intro-lantern-label {
+  opacity: 1;
   transform: translate(-50%, 0);
 }
 .intro-lantern.is-enter .intro-lantern-label {
