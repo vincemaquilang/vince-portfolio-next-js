@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { whenRevealed } from './siteReveal';
 
 // A crew of cursors that "builds" each element as it scrolls into view,
 // like teammates working in a design tool. Edit the crew and targets here.
@@ -34,7 +35,8 @@ const TARGETS = [
   },
 ];
 
-const START_DELAY = 1300; // wait for the preloader to fade out
+const START_DELAY = 1300; // wait for the preloader to fade out (no intro)
+const AFTER_INTRO = 600; // start once the intro has dissolved into the hero
 const SPEED = 0.5; // multiplies every animation duration; lower = faster
 
 const ARROW_SVG =
@@ -254,15 +256,19 @@ export default function CursorCrew() {
       if (!frame) frame = requestAnimationFrame(scan);
     };
 
-    const start = setTimeout(() => {
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll);
-      scan();
-    }, START_DELAY);
+    const stopWaiting = whenRevealed(
+      () => {
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        scan();
+      },
+      START_DELAY,
+      AFTER_INTRO
+    );
 
     return () => {
       stopped = true;
-      clearTimeout(start);
+      stopWaiting();
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
