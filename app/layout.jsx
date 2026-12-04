@@ -1,4 +1,5 @@
 import './globals.css';
+import './intro.css';
 
 const SITE_URL = 'https://vincemaquilang.web.app';
 
@@ -47,6 +48,23 @@ const jsonLd = {
   ],
 };
 
+// Runs before first paint. Adds html.intro-pending when the Dusk Lanterns intro will play
+// (every visit, except with reduced motion, Save-Data or a #section link), so intro.css
+// paints a dusk cover instead of flashing the site. Skip (click or Esc) works even
+// before React hydrates. Without JavaScript nothing changes.
+const introScript = `(function(){try{
+var d=document.documentElement,c=navigator.connection;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+if((c&&c.saveData)||location.hash.length>1)return;
+d.classList.add('intro-pending');
+function skip(){if(window.__introGate||!d.classList.contains('intro-pending'))return;
+window.__introSkipped=1;
+d.classList.remove('intro-pending');d.setAttribute('data-revealed','none');
+dispatchEvent(new CustomEvent('site:revealed',{detail:{intro:false}}))}
+document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-intro-skip]'))skip()},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')skip()});
+}catch(e){}})();`;
+
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: '/' },
@@ -82,8 +100,9 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <link
           href="https://fonts.googleapis.com/css?family=Muli:400,600"
           rel="stylesheet"

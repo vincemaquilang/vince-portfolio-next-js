@@ -12,6 +12,7 @@ import {
   useSphericalJoint,
 } from '@react-three/rapier';
 import { makeLanyardTextures, STRAP_PERIOD, STRAP_W } from './lanyardTextures';
+import { whenRevealed } from './siteReveal';
 
 // 3D ID badge on a lanyard: a physics rope (Rapier) holding a card you can grab, fling
 // and click to flip. World units are 100 CSS px, with (0, 0) at the stage's top-left
@@ -22,7 +23,8 @@ export const CLASP = 0.3; // strap end to badge top, world units
 const FOV = 25;
 const THICKNESS = 0.035;
 const RADIUS = 0.16;
-const START_DELAY = 1200; // let the preloader fade out first
+const START_DELAY = 1200; // let the preloader fade out first (no intro)
+const AFTER_INTRO = 350; // drop in just after the intro dissolves into the hero
 const RIBBON_POINTS = 48;
 
 // Camera straight on, placed so one world unit is exactly PX pixels at z = 0.
@@ -342,10 +344,10 @@ export default function LanyardScene({ layout, eventSource, controls, visible })
       made = t;
       if (!cancelled) setTextures(t);
     });
-    const timer = setTimeout(() => setStarted(true), START_DELAY);
+    const stopWaiting = whenRevealed(() => setStarted(true), START_DELAY, AFTER_INTRO);
     return () => {
       cancelled = true;
-      clearTimeout(timer);
+      stopWaiting();
       if (made) Object.values(made).forEach((t) => t.dispose());
     };
   }, []);

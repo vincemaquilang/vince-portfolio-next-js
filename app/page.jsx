@@ -11,11 +11,13 @@ import Contact from '../components/Contact';
 import Footer from '../components/Footer';
 import ColorScheme from '../components/ColorScheme';
 import CursorCrew from '../components/CursorCrew';
+import IntroGate from '../components/intro/IntroGate';
 
 export default function Home() {
   return (
     <>
       <Preloader />
+      <IntroGate />
       <div id="pagepiling" className="pagepiling">
         <Header />
         <OverlayMenu />
