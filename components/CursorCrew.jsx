@@ -36,8 +36,7 @@ const TARGETS = [
   },
 ];
 
-const START_DELAY = 1300; // wait for the preloader to fade out (no intro)
-const AFTER_INTRO = 600; // start once the intro has dissolved into the hero
+const START_DELAY = 1300; // wait for the preloader to fade out
 const SPEED = 0.5; // multiplies every animation duration; lower = faster
 
 const ARROW_SVG =
@@ -263,8 +262,7 @@ export default function CursorCrew() {
         window.addEventListener('resize', onScroll);
         scan();
       },
-      START_DELAY,
-      AFTER_INTRO
+      START_DELAY
     );
 
     return () => {
