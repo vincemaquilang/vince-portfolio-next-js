@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
-import { Bloom, EffectComposer, Noise, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { Bloom, EffectComposer, N8AO, Noise, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { LAYERS, SCENES } from './storyData';
 import { drawScreen } from './screen';
@@ -17,13 +18,16 @@ import { drawScreen } from './screen';
 const N = SCENES.length;
 const DEG = Math.PI / 180;
 
-const BASE = { w: 3.0, h: 0.09, d: 2.1 };
-const LID = { w: 3.0, h: 2.0, t: 0.05 };
+const BASE = { w: 3.0, h: 0.08, d: 2.1 };
+const LID = { w: 3.0, h: 2.0, t: 0.035 };
 const SCREEN = { w: 2.72, h: 1.7, y: 1.04 };
 const HINGE = new THREE.Vector3(0, BASE.h, -BASE.d / 2 + 0.03);
 const OPEN = 105 * DEG;
 const CLOSED = 6 * DEG;
 const TEX = { w: 1600, h: 1000 };
+const HDRI = '/story/studio_small_09_1k.hdr'; // Poly Haven, CC0
+
+RectAreaLightUniformsLib.init(); // the screen lights the keyboard
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth = (a, b, v) => {
@@ -85,26 +89,45 @@ function useMaterials(clip) {
   return useMemo(() => {
     const c = [clip];
     return {
+      // bead-blasted / brushed aluminium: anisotropy stretches highlights along the brush
       alu: new THREE.MeshPhysicalMaterial({
-        color: '#b4b8bf',
+        color: '#b9bdc3',
         metalness: 1,
-        roughness: 0.3,
-        clearcoat: 0.15,
-        clearcoatRoughness: 0.4,
+        roughness: 0.34,
+        anisotropy: 0.55,
+        anisotropyRotation: Math.PI / 2,
+        clearcoat: 0.08,
+        clearcoatRoughness: 0.5,
+        clippingPlanes: c,
+      }),
+      port: new THREE.MeshStandardMaterial({ color: '#0b0b0c', roughness: 0.5, clippingPlanes: c }),
+      lens: new THREE.MeshPhysicalMaterial({
+        color: '#0b1420',
+        roughness: 0.05,
+        clearcoat: 1,
         clippingPlanes: c,
       }),
       aluDark: new THREE.MeshPhysicalMaterial({ color: '#6e737b', metalness: 1, roughness: 0.38, clippingPlanes: c }),
-      key: new THREE.MeshStandardMaterial({ color: '#17181b', roughness: 0.58, metalness: 0.05, clippingPlanes: c }),
+      key: new THREE.MeshPhysicalMaterial({
+        color: '#1a1b1e',
+        roughness: 0.62,
+        metalness: 0,
+        sheen: 0.25,
+        sheenRoughness: 0.8,
+        clippingPlanes: c,
+      }),
       well: new THREE.MeshStandardMaterial({ color: '#0c0d0f', roughness: 0.7, clippingPlanes: c }),
-      pad: new THREE.MeshPhysicalMaterial({ color: '#a7abb2', metalness: 0.85, roughness: 0.16, clippingPlanes: c }),
+      // glass trackpad with a satin finish (a mirror finish blows out under studio light)
+      pad: new THREE.MeshPhysicalMaterial({ color: '#9da1a8', metalness: 0.55, roughness: 0.38, clippingPlanes: c }),
       bezel: new THREE.MeshStandardMaterial({ color: '#050506', roughness: 0.25, clippingPlanes: c }),
       // a dark dielectric added on top of the screen: only its reflections show
       glass: new THREE.MeshPhysicalMaterial({
         color: '#000000',
-        roughness: 0.06,
+        roughness: 0.22,
         metalness: 0,
-        clearcoat: 1,
-        envMapIntensity: 0.5,
+        clearcoat: 0.3,
+        clearcoatRoughness: 0.3,
+        envMapIntensity: 0.035, // barely-there reflection: real displays have anti-glare coating
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
@@ -115,14 +138,21 @@ function useMaterials(clip) {
   }, [clip]);
 }
 
+// How strongly each kind of screen lights the keyboard (dark editors glow a little,
+// bright pages a lot)
+const SCREEN_GLOW = { blank: 0.35, code: 0.55, app: 2.2, terminal: 0.45, ai: 0.7, browser: 2, hello: 2.2 };
+const WHITE = new THREE.Color('#ffffff');
+const COOL = new THREE.Color('#9db8ff');
+
 function edges(geo) {
   return new THREE.EdgesGeometry(geo, 25);
 }
 
 // ------------------------------------------------------------------ keyboard
 
-const KEY = { u: 0.19, d: 0.17, h: 0.028, gap: 0.028 };
-// widths in key units, one array per row, front row last
+const KEY = { u: 0.17, d: 0.158, h: 0.026, gap: 0.026 };
+const KB_Z0 = -0.78; // centre of the back (function) row
+// widths in key units and what's printed on each key, one array per row, front row last
 const ROWS = [
   Array(14).fill(1),
   Array(14).fill(1),
@@ -131,36 +161,128 @@ const ROWS = [
   [2.25, ...Array(10).fill(1), 2.75],
   [1, 1, 1, 1.25, 5.5, 1.25, 1, 1, 1],
 ];
+const LABELS = [
+  ['esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', '⏻'],
+  ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'delete'],
+  ['tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
+  ['caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'return'],
+  ['shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'shift'],
+  ['fn', 'ctrl', 'alt', 'cmd', '', 'cmd', 'alt', '◀', '▶'],
+];
 
-function Keyboard({ mats }) {
-  const ref = useRef();
-  const { geo, count, matrices } = useMemo(() => {
-    const g = new RoundedBoxGeometry(1, KEY.h, KEY.d, 2, 0.012);
-    const m = [];
-    const total = 14 * KEY.u + 13 * KEY.gap;
-    ROWS.forEach((row, r) => {
-      const units = row.reduce((a, b) => a + b, 0);
-      const scale = total / (units * KEY.u + (row.length - 1) * KEY.gap); // stretch rows to one width
-      let x = -total / 2;
-      const z = -0.8 + r * (KEY.d + KEY.gap) + (r === 0 ? 0.02 : 0);
-      row.forEach((w) => {
-        const width = w * KEY.u * scale;
-        const mat = new THREE.Matrix4().compose(
-          new THREE.Vector3(x + width / 2, BASE.h + KEY.h / 2 - 0.004, z),
-          new THREE.Quaternion(),
-          new THREE.Vector3(width - 0.004, r === 0 ? 0.8 : 1, r === 0 ? 0.62 : 1)
-        );
-        m.push(mat);
-        x += width + KEY.gap * scale;
-      });
+// Key positions, shared by the keycaps and their printed legends
+function keyLayout() {
+  const total = 14 * KEY.u + 13 * KEY.gap;
+  const keys = [];
+  ROWS.forEach((row, r) => {
+    const units = row.reduce((a, b) => a + b, 0);
+    const scale = total / (units * KEY.u + (row.length - 1) * KEY.gap); // every row the same width
+    let x = -total / 2;
+    const d = r === 0 ? KEY.d * 0.62 : KEY.d;
+    const z = KB_Z0 + r * (KEY.d + KEY.gap) + (r === 0 ? (KEY.d - d) / 2 : 0);
+    row.forEach((w, i) => {
+      const width = w * KEY.u * scale;
+      keys.push({ x: x + width / 2, z, w: width - 0.004, d, label: LABELS[r][i], row: r });
+      x += width + KEY.gap * scale;
     });
-    return { geo: g, count: m.length, matrices: m };
-  }, []);
+  });
+  const zMin = Math.min(...keys.map((k) => k.z - k.d / 2));
+  const zMax = Math.max(...keys.map((k) => k.z + k.d / 2));
+  return { keys, total, zMin, zMax };
+}
+
+function legendTexture(layout) {
+  const ppu = 700; // canvas pixels per world unit
+  const W = Math.round(layout.total * ppu);
+  const H = Math.round((layout.zMax - layout.zMin) * ppu);
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.textBaseline = 'middle';
+  layout.keys.forEach((k) => {
+    if (!k.label) return;
+    const cx = (k.x + layout.total / 2) * ppu;
+    const cy = (k.z - layout.zMin) * ppu;
+    const word = k.label.length > 2;
+    ctx.font = `${word ? 500 : 400} ${word ? 15 : k.row === 0 ? 15 : 22}px "Segoe UI", Arial, sans-serif`;
+    if (word) {
+      // modifier keys: small, bottom-left like real keycaps
+      ctx.textAlign = 'left';
+      ctx.fillText(k.label, cx - (k.w * ppu) / 2 + 12, cy + (k.d * ppu) / 2 - 18);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.fillText(k.label, cx, cy);
+    }
+  });
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function Keyboard({ mats, clip }) {
+  const ref = useRef();
+  const layout = useMemo(() => keyLayout(), []);
+  const { geo, matrices } = useMemo(() => {
+    const g = new RoundedBoxGeometry(1, KEY.h, 1, 2, 0.011);
+    const m = layout.keys.map((k) =>
+      new THREE.Matrix4().compose(
+        new THREE.Vector3(k.x, BASE.h + KEY.h / 2 - 0.004, k.z),
+        new THREE.Quaternion(),
+        new THREE.Vector3(k.w, 1, k.d)
+      )
+    );
+    return { geo: g, matrices: m };
+  }, [layout]);
+  const legendMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        map: legendTexture(layout),
+        color: '#c4c8cf',
+        roughness: 0.6,
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        clippingPlanes: [clip],
+      }),
+    [layout, clip]
+  );
   useEffect(() => {
     matrices.forEach((m, i) => ref.current.setMatrixAt(i, m));
     ref.current.instanceMatrix.needsUpdate = true;
   }, [matrices]);
-  return <instancedMesh ref={ref} args={[geo, mats.key, count]} castShadow />;
+  return (
+    <>
+      <instancedMesh ref={ref} args={[geo, mats.key, matrices.length]} castShadow />
+      <mesh
+        material={legendMat}
+        position={[0, BASE.h + KEY.h - 0.004 + 0.0008, (layout.zMin + layout.zMax) / 2]}
+        rotation-x={-Math.PI / 2}
+        renderOrder={2}
+      >
+        <planeGeometry args={[layout.total, layout.zMax - layout.zMin]} />
+      </mesh>
+    </>
+  );
+}
+
+// A polished "V" on the back of the lid
+function logoAlpha() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = '#fff';
+  ctx.font = '700 210px Poppins, "Segoe UI", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('V', 128, 138);
+  return new THREE.CanvasTexture(c);
 }
 
 // ------------------------------------------------------------------ layers (architecture scene)
@@ -279,6 +401,19 @@ function Laptop({ state, assets }) {
   const mats = useMaterials(clip);
   const root = useRef();
   const lid = useRef();
+  const screenLight = useRef();
+  const logoMat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: '#e6e9ed',
+        metalness: 1,
+        roughness: 0.06,
+        alphaMap: logoAlpha(),
+        alphaTest: 0.5,
+        clippingPlanes: [clip],
+      }),
+    [clip]
+  );
   const api = useRef({});
   const { camera, size } = useThree();
 
@@ -287,6 +422,8 @@ function Laptop({ state, assets }) {
       base: new RoundedBoxGeometry(BASE.w, BASE.h, BASE.d, 4, 0.035),
       lid: new RoundedBoxGeometry(LID.w, LID.h, LID.t, 4, 0.03),
       pad: new RoundedBoxGeometry(1.15, 0.006, 0.72, 2, 0.003),
+      hinge: new RoundedBoxGeometry(2.3, 0.07, 0.07, 3, 0.03),
+      port: new RoundedBoxGeometry(0.01, 0.026, 0.085, 2, 0.008),
       baseEdges: edges(new THREE.BoxGeometry(BASE.w, BASE.h, BASE.d)),
       lidEdges: edges(new THREE.BoxGeometry(LID.w, LID.h, LID.t)),
       screenEdges: edges(new THREE.PlaneGeometry(SCREEN.w, SCREEN.h)),
@@ -304,7 +441,8 @@ function Laptop({ state, assets }) {
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
-    const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, clippingPlanes: [clip] });
+    // slightly below full white so bright pages don't bloom into haze
+    const mat = new THREE.MeshBasicMaterial({ map: tex, color: '#e4e4e4', toneMapped: false, clippingPlanes: [clip] });
     return { canvas, ctx: canvas.getContext('2d'), tex, mat, key: '' };
   }, [clip]);
 
@@ -370,8 +508,15 @@ function Laptop({ state, assets }) {
     }
     if (root.current) root.current.rotation.y = pose.rotY;
 
-    // the display
+    // the display, and how much light it throws on the keyboard
     const kind = SCENES[sIdx].screen;
+    if (screenLight.current) {
+      const bright = SCREEN_GLOW[kind] ?? 0.5;
+      const want = bright * smooth(0.55, 0.9, t0);
+      const L = screenLight.current;
+      L.intensity += (want - L.intensity) * Math.min(1, dt * 4);
+      L.color.lerp(bright > 1 ? WHITE : COOL, Math.min(1, dt * 4));
+    }
     const blink = Math.floor(s.clock.elapsedTime * 1.8) % 2;
     const key = `${kind}|${Math.round(local * 800)}|${blink}|${assets.version}`;
     if (key !== screen.key) {
@@ -388,10 +533,15 @@ function Laptop({ state, assets }) {
       <mesh material={mats.well} position={[0, BASE.h + 0.0005, -0.3]} rotation-x={-Math.PI / 2}>
         <planeGeometry args={[2.86, 1.2]} />
       </mesh>
-      <Keyboard mats={mats} />
+      <Keyboard mats={mats} clip={clip} />
       <mesh geometry={geo.pad} material={mats.pad} position={[0, BASE.h + 0.002, 0.62]} />
-      <mesh material={mats.aluDark} position={HINGE.toArray()} rotation-z={Math.PI / 2}>
-        <cylinderGeometry args={[0.045, 0.045, 2.5, 24]} />
+      <mesh geometry={geo.hinge} material={mats.aluDark} position={HINGE.toArray()} />
+      {/* ports: two USB-C on the left, headphone jack on the right */}
+      {[-0.62, -0.46].map((z) => (
+        <mesh key={z} geometry={geo.port} material={mats.port} position={[-BASE.w / 2 + 0.003, BASE.h / 2, z]} />
+      ))}
+      <mesh material={mats.port} position={[BASE.w / 2 - 0.002, BASE.h / 2, -0.55]} rotation-z={Math.PI / 2}>
+        <cylinderGeometry args={[0.013, 0.013, 0.01, 20]} />
       </mesh>
       {/* sketch lines */}
       <lineSegments geometry={geo.baseEdges} material={mats.wire} position={[0, BASE.h / 2, 0]} />
@@ -419,6 +569,19 @@ function Laptop({ state, assets }) {
         <mesh material={mats.glass} position={[0, LID.h / 2, 0.005]}>
           <planeGeometry args={[LID.w - 0.08, LID.h - 0.08]} />
         </mesh>
+        <mesh material={mats.lens} position={[0, LID.h - 0.05, 0.0025]}>
+          <circleGeometry args={[0.016, 24]} />
+        </mesh>
+        <mesh material={logoMat} position={[0, LID.h * 0.55, -LID.t - 0.0012]} rotation-y={Math.PI}>
+          <planeGeometry args={[0.34, 0.34]} />
+        </mesh>
+        {/* light from the display falling on the keyboard (emits along -z, so flip it) */}
+        <rectAreaLight
+          ref={screenLight}
+          args={['#ffffff', 0, SCREEN.w, SCREEN.h]}
+          position={[0, SCREEN.y, 0.02]}
+          rotation-y={Math.PI}
+        />
         <lineSegments geometry={geo.lidEdges} material={mats.wire} position={[0, LID.h / 2, -LID.t / 2]} />
         <lineSegments geometry={geo.screenEdges} material={mats.wire} position={[0, SCREEN.y, 0.006]} />
         <Layers api={api} />
@@ -429,16 +592,25 @@ function Laptop({ state, assets }) {
 
 // ------------------------------------------------------------------ studio
 
-function Studio({ lite, state }) {
+function LightRig() {
   return (
-    <>
-      <Environment resolution={256} frames={1}>
+    <Environment resolution={256} frames={1}>
         {/* soft box overhead, warm key on the left, cool rim on the right, low front fill */}
         <Lightformer intensity={2.2} position={[0, 6, -1]} rotation-x={Math.PI / 2} scale={[10, 6, 1]} />
         <Lightformer intensity={3} color="#ffd9b0" position={[-6, 2.5, 2]} rotation-y={Math.PI / 2} scale={[4, 6, 1]} />
         <Lightformer intensity={2.2} color="#a9c8ff" position={[6, 2, -2]} rotation-y={-Math.PI / 2} scale={[3, 5, 1]} />
         <Lightformer intensity={0.8} position={[0, 1, 8]} scale={[10, 2, 1]} />
-      </Environment>
+    </Environment>
+  );
+}
+
+function Studio({ lite, state }) {
+  return (
+    <>
+      {/* a real photo studio lights the laptop; the light rig stands in while it loads */}
+      <Suspense fallback={<LightRig />}>
+        <Environment files={HDRI} environmentIntensity={0.95} environmentRotation={[0, Math.PI * 0.35, 0]} />
+      </Suspense>
       <directionalLight position={[-3, 6, 4]} intensity={1.1} color="#fff2e2" />
       <ContactShadows
         ref={(g) => (state.shadow = g)}
@@ -471,7 +643,8 @@ export default function StoryScene({ state, assets, lite, active }) {
       <Laptop state={state} assets={assets} />
       {!lite && (
         <EffectComposer multisampling={4}>
-          <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.85} luminanceSmoothing={0.2} />
+          <N8AO aoRadius={0.3} distanceFalloff={0.5} intensity={2.2} quality="medium" halfRes />
+          <Bloom mipmapBlur intensity={0.22} luminanceThreshold={0.92} luminanceSmoothing={0.15} />
           <Vignette offset={0.25} darkness={0.55} />
           <Noise opacity={0.028} premultiply />
           <ToneMapping mode={ToneMappingMode.AGX} />
