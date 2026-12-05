@@ -11,18 +11,38 @@ export default function SideNav() {
     const sections = menuItems
       .map((m) => document.getElementById(m.anchor))
       .filter(Boolean);
+    if (!sections.length) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id);
-        });
-      },
-      { threshold: 0.5 }
-    );
+    // The active section is the one crossing the middle of the screen. (An
+    // IntersectionObserver with a 50% threshold never fires for sections taller
+    // than two screens, like Portfolio, so the highlight used to get stuck.)
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.5;
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      let current = sections[0];
+      if (atBottom) current = sections[sections.length - 1];
+      else
+        for (const s of sections) {
+          if (s.getBoundingClientRect().top <= line) current = s;
+          else break;
+        }
+      setActive(current.id);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
 
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   return (
