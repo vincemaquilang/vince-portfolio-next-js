@@ -23,7 +23,7 @@ const LID = { w: 3.0, h: 2.0, t: 0.035 };
 const SCREEN = { w: 2.72, h: 1.7, y: 1.04 };
 const HINGE = new THREE.Vector3(0, BASE.h, -BASE.d / 2 + 0.03);
 const OPEN = 105 * DEG;
-const CLOSED = 6 * DEG;
+const CLOSED = 1.2 * DEG;
 const TEX = { w: 1600, h: 1000 };
 const HDRI = '/story/studio_small_09_1k.hdr'; // Poly Haven, CC0
 
@@ -47,7 +47,7 @@ const POSES = [
   { pos: [0, 1.67, 5.75], target: [0, 1.0, -1.1], fov: 30, rotY: 0 }, // work: front, screen big
   { pos: [0, 1.5, 5.5], target: [0, 1.05, -1.25], fov: 30, rotY: 0 }, // hello: lining up
 ];
-const START = { pos: [0, 4.2, 10.5], target: [0, 0.6, -0.3], fov: 30, rotY: 0.35 };
+const START = { pos: [0, 3.7, 9.0], target: [0, 0.5, -0.1], fov: 30, rotY: 0.35 };
 
 // Where the camera ends: square in front of the screen, close enough that it fills the view
 function intoScreenPose(aspect, center, normal) {
@@ -134,6 +134,8 @@ function useMaterials(clip) {
         clippingPlanes: c,
       }),
       wire: new THREE.LineBasicMaterial({ color: '#e2983d', transparent: true, opacity: 1 }),
+      guide: new THREE.LineBasicMaterial({ color: '#f0c48c', transparent: true, opacity: 0.8 }),
+      grid: new THREE.LineBasicMaterial({ color: '#e2983d', transparent: true, opacity: 0.05 }),
     };
   }, [clip]);
 }
@@ -285,6 +287,166 @@ function logoAlpha() {
   return new THREE.CanvasTexture(c);
 }
 
+// ------------------------------------------------------------------ design sketch (scene 1)
+
+// Line-segment geometry from a flat list of [x, y, z] pairs (each pair is one segment)
+function lineGeo(pairs) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pairs.flat(Infinity), 3));
+  return g;
+}
+
+// A rounded rectangle as line segments; `at(u, v)` places a 2D point in 3D
+function roundedRect(w, h, r, at, steps = 6) {
+  const pts = [];
+  const corners = [
+    [w / 2 - r, h / 2 - r, 0],
+    [-w / 2 + r, h / 2 - r, Math.PI / 2],
+    [-w / 2 + r, -h / 2 + r, Math.PI],
+    [w / 2 - r, -h / 2 + r, (3 * Math.PI) / 2],
+  ];
+  corners.forEach(([cx, cy, a0]) => {
+    for (let i = 0; i <= steps; i++) {
+      const a = a0 + (i / steps) * (Math.PI / 2);
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+  });
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % pts.length];
+    out.push(at(a[0], a[1]), at(b[0], b[1]));
+  }
+  return out;
+}
+
+function circle(rad, at, steps = 24) {
+  const out = [];
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    const b = ((i + 1) / steps) * Math.PI * 2;
+    out.push(at(Math.cos(a) * rad, Math.sin(a) * rad), at(Math.cos(b) * rad, Math.sin(b) * rad));
+  }
+  return out;
+}
+
+// Flat text lying on the floor, for the dimension labels
+function floorLabel(text) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.font = '500 64px "JetBrains Mono", Consolas, monospace';
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 256, 64);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Everything on the base: outline, every keycap, trackpad, hinge, ports, plus the
+// design-tool extras (dimension lines, Bezier handles on the corners, floor grid)
+function useBaseSketch() {
+  return useMemo(() => {
+    const top = BASE.h + 0.0015;
+    const keyTop = BASE.h + KEY.h - 0.004 + 0.0015;
+    const floor = 0.002;
+    const xz = (y) => (u, v) => [u, y, v];
+    const W = BASE.w;
+    const D = BASE.d;
+
+    const outline = [
+      ...roundedRect(W, D, 0.06, xz(top)),
+      ...roundedRect(W, D, 0.06, xz(0.004)),
+      // vertical corner edges
+      ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => [
+        [sx * (W / 2 - 0.018), 0.004, sz * (D / 2 - 0.018)],
+        [sx * (W / 2 - 0.018), top, sz * (D / 2 - 0.018)],
+      ]).flat(),
+    ];
+
+    const layout = keyLayout();
+    const keys = [];
+    layout.keys.forEach((k) => keys.push(...roundedRect(k.w, k.d, 0.012, (u, v) => [k.x + u, keyTop, k.z + v], 2)));
+
+    const details = [
+      ...roundedRect(1.15, 0.72, 0.03, (u, v) => [u, top, 0.62 + v]), // trackpad
+      ...roundedRect(2.3, 0.07, 0.03, (u, v) => [u, HINGE.y + v, HINGE.z + 0.036]), // hinge
+      ...[-0.62, -0.46].flatMap((z) =>
+        roundedRect(0.085, 0.026, 0.008, (u, v) => [-W / 2 - 0.001, BASE.h / 2 + v, z + u], 2)
+      ),
+      ...circle(0.013, (u, v) => [W / 2 + 0.001, BASE.h / 2 + v, -0.55 + u], 12),
+    ];
+
+    // dimension lines on the floor: width along the front, depth along the right side
+    const fz = D / 2 + 0.38;
+    const rx = W / 2 + 0.38;
+    const tick = 0.07;
+    const dims = [
+      [[-W / 2, floor, D / 2 + 0.06], [-W / 2, floor, fz + 0.1]],
+      [[W / 2, floor, D / 2 + 0.06], [W / 2, floor, fz + 0.1]],
+      [[-W / 2, floor, fz], [W / 2, floor, fz]],
+      [[-W / 2 - tick, floor, fz + tick], [-W / 2 + tick, floor, fz - tick]],
+      [[W / 2 - tick, floor, fz + tick], [W / 2 + tick, floor, fz - tick]],
+      [[W / 2 + 0.06, floor, -D / 2], [rx + 0.1, floor, -D / 2]],
+      [[W / 2 + 0.06, floor, D / 2], [rx + 0.1, floor, D / 2]],
+      [[rx, floor, -D / 2], [rx, floor, D / 2]],
+      [[rx - tick, floor, -D / 2 + tick], [rx + tick, floor, -D / 2 - tick]],
+      [[rx - tick, floor, D / 2 + tick], [rx + tick, floor, D / 2 - tick]],
+    ];
+
+    // Bezier handles on the four top corners: anchor square, handle line, end dots
+    const handles = [];
+    const sq = 0.035;
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => {
+      const cx = sx * (W / 2 - 0.06);
+      const cz = sz * (D / 2);
+      handles.push(...roundedRect(sq * 2, sq * 2, 0.001, (u, v) => [cx + u, top + 0.002, cz + v], 1));
+      const a = [cx - sx * 0.42, top + 0.002, cz];
+      const b = [cx + sx * 0.0, top + 0.002, cz];
+      handles.push([a, b]);
+      handles.push(...circle(0.022, (u, v) => [a[0] + u, a[1], a[2] + v], 12));
+      const c2 = [sx * (W / 2), top + 0.002, sz * (D / 2 - 0.06)];
+      const d2 = [sx * (W / 2), top + 0.002, sz * (D / 2 - 0.06) - sz * 0.42];
+      handles.push([c2, d2]);
+      handles.push(...circle(0.022, (u, v) => [d2[0] + u, d2[1], d2[2] + v], 12));
+    });
+
+    return {
+      outline: lineGeo(outline),
+      keys: lineGeo(keys),
+      details: lineGeo(details),
+      dims: lineGeo(dims),
+      handles: lineGeo(handles),
+      labels: [
+        { tex: floorLabel('300 mm'), pos: [0, floor, fz + 0.24], rot: [-Math.PI / 2, 0, 0] },
+        { tex: floorLabel('210 mm'), pos: [rx + 0.24, floor, 0], rot: [-Math.PI / 2, 0, -Math.PI / 2] },
+      ],
+    };
+  }, []);
+}
+
+// The lid's own lines (outline, bezel, screen, camera), drawn in the lid's frame
+function useLidSketch() {
+  return useMemo(() => {
+    const front = 0.006;
+    const xy = (z) => (u, v) => [u, LID.h / 2 + v, z];
+    return {
+      outline: lineGeo([
+        ...roundedRect(LID.w, LID.h, 0.05, xy(front)),
+        ...roundedRect(LID.w, LID.h, 0.05, xy(-LID.t)),
+      ]),
+      inner: lineGeo([
+        ...roundedRect(LID.w - 0.08, LID.h - 0.08, 0.03, xy(front)),
+        ...roundedRect(SCREEN.w, SCREEN.h, 0.005, (u, v) => [u, SCREEN.y + v, front]),
+        ...circle(0.016, (u, v) => [u, LID.h - 0.05 + v, front], 16),
+      ]),
+    };
+  }, []);
+}
+
 // ------------------------------------------------------------------ layers (architecture scene)
 
 function labelTexture({ name, tech, color }) {
@@ -402,6 +564,24 @@ function Laptop({ state, assets }) {
   const root = useRef();
   const lid = useRef();
   const screenLight = useRef();
+  const sketch = useRef({});
+  const grid = useRef();
+  const bs = useBaseSketch();
+  const ls = useLidSketch();
+  const labelMats = useMemo(
+    () =>
+      bs.labels.map(
+        (l) =>
+          new THREE.MeshBasicMaterial({
+            map: l.tex,
+            color: '#f0c48c',
+            transparent: true,
+            depthWrite: false,
+            toneMapped: false,
+          })
+      ),
+    [bs]
+  );
   const logoMat = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
@@ -424,11 +604,6 @@ function Laptop({ state, assets }) {
       pad: new RoundedBoxGeometry(1.15, 0.006, 0.72, 2, 0.003),
       hinge: new RoundedBoxGeometry(2.3, 0.07, 0.07, 3, 0.03),
       port: new RoundedBoxGeometry(0.01, 0.026, 0.085, 2, 0.008),
-      baseEdges: edges(new THREE.BoxGeometry(BASE.w, BASE.h, BASE.d)),
-      lidEdges: edges(new THREE.BoxGeometry(LID.w, LID.h, LID.t)),
-      screenEdges: edges(new THREE.PlaneGeometry(SCREEN.w, SCREEN.h)),
-      padEdges: edges(new THREE.PlaneGeometry(1.15, 0.72)),
-      wellEdges: edges(new THREE.PlaneGeometry(2.86, 1.2)),
     }),
     []
   );
@@ -477,7 +652,27 @@ function Laptop({ state, assets }) {
     const open = smooth(0.02, 0.4, t0);
     if (lid.current) lid.current.rotation.x = Math.PI / 2 - (CLOSED + (OPEN - CLOSED) * open);
     clip.constant = -0.05 + smooth(0.3, 0.8, t0) * 2.6;
-    mats.wire.opacity = 1 - smooth(0.55, 0.88, t0);
+    // the sketch draws itself on at load (and also as you start scrolling), then fades
+    const draw = Math.max(smooth(0.2, 2.4, s.clock.elapsedTime), smooth(0, 0.12, t0));
+    const fade = 1 - smooth(0.55, 0.88, t0);
+    const parts = sketch.current;
+    const reveal = (line, a, b) => {
+      if (!line) return;
+      const n = line.geometry.attributes.position.count;
+      line.geometry.setDrawRange(0, Math.floor((n * smooth(a, b, draw)) / 2) * 2);
+    };
+    reveal(parts.outline, 0, 0.45);
+    reveal(parts.lid, 0.05, 0.5);
+    reveal(parts.lidInner, 0.3, 0.7);
+    reveal(parts.keys, 0.25, 0.85);
+    reveal(parts.details, 0.45, 0.9);
+    reveal(parts.dims, 0.6, 1);
+    reveal(parts.handles, 0.55, 1);
+    mats.wire.opacity = fade;
+    mats.guide.opacity = 0.8 * fade;
+    mats.grid.opacity = 0.05 * fade * smooth(0, 0.5, draw);
+    labelMats.forEach((m) => (m.opacity = 0.9 * fade * smooth(0.75, 1, draw)));
+    if (grid.current) grid.current.visible = fade > 0.001;
     const shadow = state.shadow?.children?.[0]?.material;
     if (shadow) shadow.opacity = 0.6 * smooth(0.45, 0.85, t0);
 
@@ -543,20 +738,18 @@ function Laptop({ state, assets }) {
       <mesh material={mats.port} position={[BASE.w / 2 - 0.002, BASE.h / 2, -0.55]} rotation-z={Math.PI / 2}>
         <cylinderGeometry args={[0.013, 0.013, 0.01, 20]} />
       </mesh>
-      {/* sketch lines */}
-      <lineSegments geometry={geo.baseEdges} material={mats.wire} position={[0, BASE.h / 2, 0]} />
-      <lineSegments
-        geometry={geo.padEdges}
-        material={mats.wire}
-        position={[0, BASE.h + 0.004, 0.62]}
-        rotation-x={-Math.PI / 2}
-      />
-      <lineSegments
-        geometry={geo.wellEdges}
-        material={mats.wire}
-        position={[0, BASE.h + 0.004, -0.3]}
-        rotation-x={-Math.PI / 2}
-      />
+      {/* the design sketch: drawn on at load, fades as the laptop turns solid */}
+      <lineSegments ref={(el) => (sketch.current.outline = el)} geometry={bs.outline} material={mats.wire} />
+      <lineSegments ref={(el) => (sketch.current.keys = el)} geometry={bs.keys} material={mats.wire} />
+      <lineSegments ref={(el) => (sketch.current.details = el)} geometry={bs.details} material={mats.wire} />
+      <lineSegments ref={(el) => (sketch.current.dims = el)} geometry={bs.dims} material={mats.guide} />
+      <lineSegments ref={(el) => (sketch.current.handles = el)} geometry={bs.handles} material={mats.guide} />
+      {bs.labels.map((l, i) => (
+        <mesh key={i} position={l.pos} rotation={l.rot} material={labelMats[i]}>
+          <planeGeometry args={[1.2, 0.3]} />
+        </mesh>
+      ))}
+      <gridHelper ref={grid} args={[6.4, 32]} material={mats.grid} position={[0, 0.0005, 0]} />
       {/* lid, hinged at the back edge; built upright, rotated open */}
       <group ref={lid} position={HINGE.toArray()}>
         <mesh geometry={geo.lid} material={mats.alu} position={[0, LID.h / 2, -LID.t / 2]} castShadow />
@@ -582,8 +775,8 @@ function Laptop({ state, assets }) {
           position={[0, SCREEN.y, 0.02]}
           rotation-y={Math.PI}
         />
-        <lineSegments geometry={geo.lidEdges} material={mats.wire} position={[0, LID.h / 2, -LID.t / 2]} />
-        <lineSegments geometry={geo.screenEdges} material={mats.wire} position={[0, SCREEN.y, 0.006]} />
+        <lineSegments ref={(el) => (sketch.current.lid = el)} geometry={ls.outline} material={mats.wire} />
+        <lineSegments ref={(el) => (sketch.current.lidInner = el)} geometry={ls.inner} material={mats.wire} />
         <Layers api={api} />
       </group>
     </group>
