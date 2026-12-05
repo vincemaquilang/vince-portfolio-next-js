@@ -1,10 +1,7 @@
-// "Page revealed" signal shared by the intro and the animations that must not play
-// while the intro covers the page (the lanyard drop, CursorCrew).
-//
-// The inline head script in app/layout.jsx adds `html.intro-pending` when the intro
-// will run. When the page shows, the gate sets `data-revealed` on <html>
-// ('intro' after the intro played, 'none' when it was bypassed) and fires
-// `site:revealed` with `detail.intro`.
+// "Page revealed" signal for animations that must not play while something covers the
+// page (the lanyard drop, CursorCrew). It came with the old intro gate, which is gone: now
+// nothing sets `html.intro-pending`, so whenRevealed() simply runs callbacks after their
+// fallback delay. Kept so a future gate can plug back in.
 
 export const REVEAL_EVENT = 'site:revealed';
 

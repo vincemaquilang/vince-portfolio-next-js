@@ -4,19 +4,25 @@ Personal portfolio for Vince Vincent Maquilang (full-stack developer, Cebu PH).
 Live: https://vincemaquilang.web.app · Repo: vincemaquilang/vince-portfolio-next-js
 
 ## Stack
-- Next.js 15 App Router, React 19, **static export** (`output: 'export'` → `out/`)
+- Next.js 16 App Router (Turbopack), React 19, **static export** (`output: 'export'` → `out/`)
 - Old Bootstrap 4 template CSS in `public/css/style.css` + `plugins.css`; our own styles in
-  `app/globals.css` and `app/intro.css`
+  `app/globals.css` and `app/story.css`
 - Brand: orange `#e2983d`, Poppins headings, Muli body. Dark mode = `uone-dark` body class
   (sections get `.bg-dark`) — check both themes after any visual change
-- 3D: three, @react-three/fiber v9, @react-three/rapier v2 (physics). Always lazy-load 3D
+- 3D: three, @react-three/fiber v9, @react-three/drei v10, @react-three/postprocessing v3,
+  @react-three/rapier v2 (physics). Always lazy-load 3D
   with `next/dynamic` + `ssr:false` and fall back when `canUse3D()` is false
 
 ## Where things are
 - All site content (services, skills, projects + links, experience): `lib/data.js`
 - Sections: `components/Hero.jsx`, `Services`, `Skills`, `Portfolio`, `Resume`, `Contact`, `Footer`
-- Intro ("Dusk Lanterns"): `components/intro/*`, gate script in `app/layout.jsx`,
-  `app/intro.css`. `components/siteReveal.js` tells other animations when the page is shown
+- Scroll story at the top of the page ("From blank file to production"): `components/story/*`.
+  `storyData.js` = scene text, code snippets, terminal/AI lines; `screen.js` = 2D drawing of
+  the laptop display (also used by the still version); `StoryScene.jsx` = the 3D laptop,
+  studio lighting, architecture layers and camera path; `DevStory.jsx` = the pinned stage,
+  text, HUD and fallbacks. Styles in `app/story.css`. `?story=still` previews the still version
+- `components/siteReveal.js`: "page revealed" helper kept from the old intro gate; with no
+  gate it just runs callbacks after their fallback delay
 - 3D ID badge in the hero: `Lanyard3D.jsx` (picks 3D or CSS `Lanyard.jsx`),
   `LanyardScene.jsx` (Rapier rope physics), `lanyardTextures.js` (badge art drawn on canvas)
 - Scroll "cursor crew" animation: `components/CursorCrew.jsx` (targets listed at the top)
@@ -46,3 +52,7 @@ Live: https://vincemaquilang.web.app · Repo: vincemaquilang/vince-portfolio-nex
   targets makes Chrome report them as not intersecting
 - Lanyard drag uses pointer capture wrapped in try/catch (synthetic events throw)
 - Rapier adds ~600 KB (brotli) to the lazy chunk; keep it out of the first load
+- `body` must not be a scroll container (`overflow: visible` in globals.css), or the story's
+  `position: sticky` stage stops pinning
+- The story overlaps the hero by one screen (`margin-bottom: -100vh`) and fades away at the
+  end to reveal it; `#home` has `z-index: 1` so the hero's 3D badge stays under the story

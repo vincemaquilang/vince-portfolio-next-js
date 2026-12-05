@@ -16,3 +16,6 @@ npm-debug.log*
 # firebase
 .firebase/
 firebase-debug.log
+
+# written by `next dev` (Next.js 16) on every run
+AGENTS.md

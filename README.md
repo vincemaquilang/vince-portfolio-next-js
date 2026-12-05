@@ -1,12 +1,12 @@
 # Vince Maquilang Portfolio — Next.js
 
-Faithful Next.js (App Router) port of vincemaquilang.web.app, configured for Firebase Hosting via static export.
+Portfolio site for vincemaquilang.web.app: Next.js 16 (App Router, Turbopack) with React 19, built as a static export for Firebase Hosting. It opens with a 3D scroll story ("From blank file to production") made with three.js and React Three Fiber.
 
 Repo: https://github.com/vincemaquilang/vince-portfolio-next-js.git
 
 ## Setup (first time on a machine)
 
-**Prerequisites:** Node.js (LTS) installed — check with `node -v`. If missing, get it from [nodejs.org](https://nodejs.org).
+**Prerequisites:** Node.js 20.9 or newer (Next.js 16 needs it) — check with `node -v`. If missing, get the LTS from [nodejs.org](https://nodejs.org).
 
 1. Clone the repo (skip if you already have the folder):
    ```bash
@@ -69,9 +69,13 @@ Run `git pull` on the other laptop before you start editing there too, so you do
 ## Structure
 
 - `app/` — layout (SEO metadata, JSON-LD), page, global CSS overrides
-- `components/` — one React component per section (Hero, Services, Portfolio, Resume, Contact, Footer, etc.)
+- `components/` — one React component per section (Hero, Services, Skills, Portfolio, Resume, Contact, Footer, etc.)
+- `components/story/` — the 3D scroll story at the top of the page (scene text, screen drawings, the laptop scene and the pinned scroll stage). Add `?story=still` to the URL to preview the still version shown with reduced motion
+- `components/Lanyard3D.jsx`, `LanyardScene.jsx` — the 3D ID badge on a lanyard in the hero (falls back to the CSS `Lanyard.jsx`)
 - `lib/data.js` — all site content (services, portfolio items, resume entries, socials). Edit content here.
-- `public/css`, `public/fonts`, `public/images`, `public/docs` — original template assets, reused as-is
+- `public/css`, `public/fonts` — original template styles and icon font
+- `public/images`, `public/docs` — project screenshots, photos and the downloadable CV
+- `public/story/` — the studio lighting (HDRI, Poly Haven, CC0) for the scroll story
 - `public/projects/` — static project demos (HomeLengo, TinyOne, etc.), served unchanged
 - `public/robots.txt`, `public/sitemap.xml` — SEO files for search engines
 
