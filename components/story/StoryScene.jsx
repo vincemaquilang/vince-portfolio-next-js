@@ -120,19 +120,6 @@ function useMaterials(clip) {
       // glass trackpad with a satin finish (a mirror finish blows out under studio light)
       pad: new THREE.MeshPhysicalMaterial({ color: '#9da1a8', metalness: 0.55, roughness: 0.38, clippingPlanes: c }),
       bezel: new THREE.MeshStandardMaterial({ color: '#050506', roughness: 0.25, clippingPlanes: c }),
-      // a dark dielectric added on top of the screen: only its reflections show
-      glass: new THREE.MeshPhysicalMaterial({
-        color: '#000000',
-        roughness: 0.22,
-        metalness: 0,
-        clearcoat: 0.3,
-        clearcoatRoughness: 0.3,
-        envMapIntensity: 0.035, // barely-there reflection: real displays have anti-glare coating
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        clippingPlanes: c,
-      }),
       wire: new THREE.LineBasicMaterial({ color: '#e2983d', transparent: true, opacity: 1 }),
       guide: new THREE.LineBasicMaterial({ color: '#f0c48c', transparent: true, opacity: 0.8 }),
       grid: new THREE.LineBasicMaterial({ color: '#e2983d', transparent: true, opacity: 0.05 }),
@@ -626,6 +613,7 @@ function Laptop({ state, assets }) {
     []
   );
   const look = useMemo(() => new THREE.Vector3(), []);
+  const centre = useMemo(() => new THREE.Vector3(), []);
   const offset = useMemo(() => new THREE.Vector3(), []);
   const par = useRef({ x: 0, y: 0 });
 
@@ -687,6 +675,10 @@ function Laptop({ state, assets }) {
     const k = Math.min(2.1, Math.max(1, 1.05 / aspect)); // portrait screens: step back
     const last = smooth((N - 1 + 0.2) / N, 1, p); // the fly-in into the screen keeps its own fit
     offset.copy(pose.pos).sub(pose.target).multiplyScalar(k + (1 - k) * last);
+    const portrait = aspect < 1 ? 1 - last : 0;
+    offset.x *= 1 - 0.45 * portrait; // less side-on on tall screens
+    centre.copy(pose.target);
+    centre.x *= 1 - portrait; // and aim at the laptop's middle
     if (state.pointer && !state.touch) {
       par.current.x += (state.pointer.x - par.current.x) * Math.min(1, dt * 3);
       par.current.y += (state.pointer.y - par.current.y) * Math.min(1, dt * 3);
@@ -694,8 +686,8 @@ function Laptop({ state, assets }) {
       offset.x += par.current.x * 0.35 * amt;
       offset.y += par.current.y * 0.2 * amt;
     }
-    camera.position.copy(pose.target).add(offset);
-    look.copy(pose.target);
+    camera.position.copy(centre).add(offset);
+    look.copy(centre);
     camera.lookAt(look);
     if (Math.abs(camera.fov - pose.fov) > 0.01) {
       camera.fov = pose.fov;
@@ -759,9 +751,8 @@ function Laptop({ state, assets }) {
         <mesh material={screen.mat} position={[0, SCREEN.y, 0.003]}>
           <planeGeometry args={[SCREEN.w, SCREEN.h]} />
         </mesh>
-        <mesh material={mats.glass} position={[0, LID.h / 2, 0.005]}>
-          <planeGeometry args={[LID.w - 0.08, LID.h - 0.08]} />
-        </mesh>
+        {/* no glass reflection layer: the studio's softboxes are far brighter than white in
+            the HDRI, so even a faint reflection washed bright pages out (worst on phones) */}
         <mesh material={mats.lens} position={[0, LID.h - 0.05, 0.0025]}>
           <circleGeometry args={[0.016, 24]} />
         </mesh>
@@ -772,7 +763,7 @@ function Laptop({ state, assets }) {
         <rectAreaLight
           ref={screenLight}
           args={['#ffffff', 0, SCREEN.w, SCREEN.h]}
-          position={[0, SCREEN.y, 0.02]}
+          position={[0, SCREEN.y, -0.004]} /* behind the screen so it can't wash out the glass */
           rotation-y={Math.PI}
         />
         <lineSegments ref={(el) => (sketch.current.lid = el)} geometry={ls.outline} material={mats.wire} />

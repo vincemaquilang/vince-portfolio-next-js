@@ -224,7 +224,7 @@ html.story-on #pp-nav {
     font-size: 13px;
   }
   .story-hint {
-    bottom: 80px;
+    display: none; /* collides with the text here; the chapter bar shows progress */
   }
 }
 
