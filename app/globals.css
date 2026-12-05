@@ -10,6 +10,11 @@ body {
   height: auto !important;
   scroll-behavior: smooth;
 }
+/* only the page itself scrolls: if body is a scroll box too, position: sticky
+   (the scroll story's pinned stage) sticks to body and never pins */
+body {
+  overflow: visible !important;
+}
 
 .pp-scrollable {
   overflow-y: visible !important;

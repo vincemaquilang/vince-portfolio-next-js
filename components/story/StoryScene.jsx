@@ -1,0 +1,482 @@
+'use client';
+
+import { useEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
+import { Bloom, EffectComposer, Noise, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { ToneMappingMode } from 'postprocessing';
+import { LAYERS, SCENES } from './storyData';
+import { drawScreen } from './screen';
+
+// The laptop for the "From blank file to production" scroll story. DevStory owns the
+// scroll; this reads `state.p` (0..1, smoothed) every frame and poses everything from it.
+// World units: roughly 1 = 10 cm. The base sits on y = 0, the screen faces +z.
+
+const N = SCENES.length;
+const DEG = Math.PI / 180;
+
+const BASE = { w: 3.0, h: 0.09, d: 2.1 };
+const LID = { w: 3.0, h: 2.0, t: 0.05 };
+const SCREEN = { w: 2.72, h: 1.7, y: 1.04 };
+const HINGE = new THREE.Vector3(0, BASE.h, -BASE.d / 2 + 0.03);
+const OPEN = 105 * DEG;
+const CLOSED = 6 * DEG;
+const TEX = { w: 1600, h: 1000 };
+
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const smooth = (a, b, v) => {
+  const x = clamp01((v - a) / (b - a));
+  return x * x * (3 - 2 * x);
+};
+
+// ------------------------------------------------------------------ camera path
+
+// Pose at the middle of each scene (desktop framing). rotY turns the laptop itself.
+const POSES = [
+  { pos: [0, 3.0, 8.2], target: [0, 0.75, -0.4], fov: 30, rotY: 0 }, // blank: whole laptop
+  { pos: [1.45, 1.98, 5.95], target: [0, 1.0, -1.2], fov: 30, rotY: 0 }, // code: on the screen
+  { pos: [6.8, 3.3, 6.3], target: [0.6, 1.15, -0.4], fov: 32, rotY: 0 }, // layers: from the side
+  { pos: [-3.7, 2.4, 6.55], target: [0, 0.9, -0.7], fov: 30, rotY: 0.1 }, // ship
+  { pos: [0, 2.27, 7.7], target: [0, 0.95, -0.6], fov: 30, rotY: -0.38 }, // ai: the laptop turns
+  { pos: [0, 1.67, 5.75], target: [0, 1.0, -1.1], fov: 30, rotY: 0 }, // work: front, screen big
+  { pos: [0, 1.5, 5.5], target: [0, 1.05, -1.25], fov: 30, rotY: 0 }, // hello: lining up
+];
+const START = { pos: [0, 4.2, 10.5], target: [0, 0.6, -0.3], fov: 30, rotY: 0.35 };
+
+// Where the camera ends: square in front of the screen, close enough that it fills the view
+function intoScreenPose(aspect, center, normal) {
+  const fov = 30;
+  const half = Math.tan((fov / 2) * DEG);
+  const fitH = SCREEN.h / 2 / half;
+  const fitW = SCREEN.w / 2 / (half * aspect);
+  const d = Math.min(fitH, fitW) * 0.96; // cover, slightly over-filled
+  const pos = center.clone().addScaledVector(normal, d);
+  return { pos: pos.toArray(), target: center.toArray(), fov, rotY: 0 };
+}
+
+function keyframes(aspect, end) {
+  const k = [{ p: 0, ...START }];
+  POSES.forEach((pose, i) => k.push({ p: (i + 0.5) / N, ...pose }));
+  k.push({ p: 1, ...end });
+  return k;
+}
+
+const vA = new THREE.Vector3();
+const vB = new THREE.Vector3();
+
+function sample(keys, p, out) {
+  let i = 0;
+  while (i < keys.length - 2 && p > keys[i + 1].p) i++;
+  const a = keys[i];
+  const b = keys[i + 1];
+  const t = smooth(a.p, b.p, p);
+  out.pos.copy(vA.fromArray(a.pos)).lerp(vB.fromArray(b.pos), t);
+  out.target.copy(vA.fromArray(a.target)).lerp(vB.fromArray(b.target), t);
+  out.fov = a.fov + (b.fov - a.fov) * t;
+  out.rotY = a.rotY + (b.rotY - a.rotY) * t;
+  return out;
+}
+
+// ------------------------------------------------------------------ materials
+
+function useMaterials(clip) {
+  return useMemo(() => {
+    const c = [clip];
+    return {
+      alu: new THREE.MeshPhysicalMaterial({
+        color: '#b4b8bf',
+        metalness: 1,
+        roughness: 0.3,
+        clearcoat: 0.15,
+        clearcoatRoughness: 0.4,
+        clippingPlanes: c,
+      }),
+      aluDark: new THREE.MeshPhysicalMaterial({ color: '#6e737b', metalness: 1, roughness: 0.38, clippingPlanes: c }),
+      key: new THREE.MeshStandardMaterial({ color: '#17181b', roughness: 0.58, metalness: 0.05, clippingPlanes: c }),
+      well: new THREE.MeshStandardMaterial({ color: '#0c0d0f', roughness: 0.7, clippingPlanes: c }),
+      pad: new THREE.MeshPhysicalMaterial({ color: '#a7abb2', metalness: 0.85, roughness: 0.16, clippingPlanes: c }),
+      bezel: new THREE.MeshStandardMaterial({ color: '#050506', roughness: 0.25, clippingPlanes: c }),
+      // a dark dielectric added on top of the screen: only its reflections show
+      glass: new THREE.MeshPhysicalMaterial({
+        color: '#000000',
+        roughness: 0.06,
+        metalness: 0,
+        clearcoat: 1,
+        envMapIntensity: 0.5,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        clippingPlanes: c,
+      }),
+      wire: new THREE.LineBasicMaterial({ color: '#e2983d', transparent: true, opacity: 1 }),
+    };
+  }, [clip]);
+}
+
+function edges(geo) {
+  return new THREE.EdgesGeometry(geo, 25);
+}
+
+// ------------------------------------------------------------------ keyboard
+
+const KEY = { u: 0.19, d: 0.17, h: 0.028, gap: 0.028 };
+// widths in key units, one array per row, front row last
+const ROWS = [
+  Array(14).fill(1),
+  Array(14).fill(1),
+  [1.5, ...Array(12).fill(1), 1.5],
+  [1.75, ...Array(11).fill(1), 2.25],
+  [2.25, ...Array(10).fill(1), 2.75],
+  [1, 1, 1, 1.25, 5.5, 1.25, 1, 1, 1],
+];
+
+function Keyboard({ mats }) {
+  const ref = useRef();
+  const { geo, count, matrices } = useMemo(() => {
+    const g = new RoundedBoxGeometry(1, KEY.h, KEY.d, 2, 0.012);
+    const m = [];
+    const total = 14 * KEY.u + 13 * KEY.gap;
+    ROWS.forEach((row, r) => {
+      const units = row.reduce((a, b) => a + b, 0);
+      const scale = total / (units * KEY.u + (row.length - 1) * KEY.gap); // stretch rows to one width
+      let x = -total / 2;
+      const z = -0.8 + r * (KEY.d + KEY.gap) + (r === 0 ? 0.02 : 0);
+      row.forEach((w) => {
+        const width = w * KEY.u * scale;
+        const mat = new THREE.Matrix4().compose(
+          new THREE.Vector3(x + width / 2, BASE.h + KEY.h / 2 - 0.004, z),
+          new THREE.Quaternion(),
+          new THREE.Vector3(width - 0.004, r === 0 ? 0.8 : 1, r === 0 ? 0.62 : 1)
+        );
+        m.push(mat);
+        x += width + KEY.gap * scale;
+      });
+    });
+    return { geo: g, count: m.length, matrices: m };
+  }, []);
+  useEffect(() => {
+    matrices.forEach((m, i) => ref.current.setMatrixAt(i, m));
+    ref.current.instanceMatrix.needsUpdate = true;
+  }, [matrices]);
+  return <instancedMesh ref={ref} args={[geo, mats.key, count]} castShadow />;
+}
+
+// ------------------------------------------------------------------ layers (architecture scene)
+
+function labelTexture({ name, tech, color }) {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 200;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 40, 10, 120);
+  ctx.font = '600 72px Poppins, "Segoe UI", Arial, sans-serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(name, 40, 112);
+  ctx.font = '36px "JetBrains Mono", Consolas, monospace';
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
+  ctx.fillText(tech, 42, 168);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function Layers({ api }) {
+  const items = useMemo(
+    () =>
+      LAYERS.map((l) => {
+        const plane = new THREE.PlaneGeometry(SCREEN.w * 0.92, SCREEN.h * 0.92);
+        return {
+          ...l,
+          fill: new THREE.MeshPhysicalMaterial({
+            color: l.color,
+            transparent: true,
+            opacity: 0,
+            roughness: 0.15,
+            metalness: 0,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+          }),
+          line: new THREE.LineBasicMaterial({ color: l.color, transparent: true, opacity: 0 }),
+          label: new THREE.MeshBasicMaterial({
+            map: labelTexture(l),
+            transparent: true,
+            opacity: 0,
+            toneMapped: false,
+            depthWrite: false,
+          }),
+          plane,
+          frame: edges(plane),
+        };
+      }),
+    []
+  );
+  const groups = useRef([]);
+  const pulses = useRef([]);
+  const pulseMat = useMemo(
+    () => new THREE.MeshBasicMaterial({ color: '#ffd7a3', toneMapped: false, transparent: true }),
+    []
+  );
+
+  api.current.layers = (spread, time) => {
+    const e = spread;
+    items.forEach((it, i) => {
+      const g = groups.current[i];
+      if (!g) return;
+      const back = LAYERS.length - 1 - i; // UI is front-most
+      g.position.set(0, SCREEN.y + e * (0.12 + back * 0.05), 0.03 + e * (0.28 + back * 0.55));
+      g.rotation.set(-e * 0.05, 0, 0);
+      g.visible = e > 0.001;
+      it.fill.opacity = 0.1 + 0.08 * e;
+      it.fill.opacity *= e;
+      it.line.opacity = 0.95 * e;
+      it.label.opacity = smooth(0.4, 0.9, e);
+    });
+    // requests travel down the stack and responses come back up
+    pulses.current.forEach((m, k) => {
+      if (!m) return;
+      const u = (time * 0.45 + k / pulses.current.length) % 1;
+      const down = u < 0.5;
+      const f = down ? u * 2 : (1 - u) * 2; // 0 = UI, 1 = Data
+      const zFront = 0.03 + e * (0.28 + 3 * 0.55);
+      const zBack = 0.03 + e * 0.28;
+      m.position.set(-0.7 + k * 0.7, SCREEN.y + 0.15 - k * 0.12 + e * 0.1, zFront + (zBack - zFront) * f);
+      m.visible = e > 0.6;
+      pulseMat.opacity = smooth(0.6, 0.9, e);
+    });
+  };
+
+  return (
+    <group>
+      {items.map((it, i) => (
+        <group key={it.name} ref={(el) => (groups.current[i] = el)} visible={false}>
+          <mesh geometry={it.plane} material={it.fill} renderOrder={5} />
+          <lineSegments geometry={it.frame} material={it.line} renderOrder={6} />
+          <mesh
+            position={[-SCREEN.w * 0.46 + 0.62, SCREEN.h * 0.46 - 0.2, 0.002]}
+            material={it.label}
+            renderOrder={7}
+          >
+            <planeGeometry args={[1.2, 0.234]} />
+          </mesh>
+        </group>
+      ))}
+      {[0, 1, 2].map((k) => (
+        <mesh key={k} ref={(el) => (pulses.current[k] = el)} material={pulseMat} visible={false}>
+          <sphereGeometry args={[0.035, 16, 12]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+// ------------------------------------------------------------------ laptop
+
+function Laptop({ state, assets }) {
+  const clip = useMemo(() => new THREE.Plane(new THREE.Vector3(0, -1, 0), 10), []);
+  const mats = useMaterials(clip);
+  const root = useRef();
+  const lid = useRef();
+  const api = useRef({});
+  const { camera, size } = useThree();
+
+  const geo = useMemo(
+    () => ({
+      base: new RoundedBoxGeometry(BASE.w, BASE.h, BASE.d, 4, 0.035),
+      lid: new RoundedBoxGeometry(LID.w, LID.h, LID.t, 4, 0.03),
+      pad: new RoundedBoxGeometry(1.15, 0.006, 0.72, 2, 0.003),
+      baseEdges: edges(new THREE.BoxGeometry(BASE.w, BASE.h, BASE.d)),
+      lidEdges: edges(new THREE.BoxGeometry(LID.w, LID.h, LID.t)),
+      screenEdges: edges(new THREE.PlaneGeometry(SCREEN.w, SCREEN.h)),
+      padEdges: edges(new THREE.PlaneGeometry(1.15, 0.72)),
+      wellEdges: edges(new THREE.PlaneGeometry(2.86, 1.2)),
+    }),
+    []
+  );
+
+  // the display: a 2D canvas redrawn when what it shows changes
+  const screen = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = TEX.w;
+    canvas.height = TEX.h;
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, clippingPlanes: [clip] });
+    return { canvas, ctx: canvas.getContext('2d'), tex, mat, key: '' };
+  }, [clip]);
+
+  const pose = useMemo(
+    () => ({ pos: new THREE.Vector3(), target: new THREE.Vector3(), fov: 30, rotY: 0 }),
+    []
+  );
+  const look = useMemo(() => new THREE.Vector3(), []);
+  const offset = useMemo(() => new THREE.Vector3(), []);
+  const par = useRef({ x: 0, y: 0 });
+
+  // screen centre and facing direction when the lid is fully open
+  const { center, normal } = useMemo(() => {
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2 - OPEN);
+    const c = new THREE.Vector3(0, SCREEN.y, 0).applyQuaternion(q).add(HINGE);
+    const n = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
+    return { center: c, normal: n };
+  }, []);
+
+  const keys = useMemo(
+    () => keyframes(size.width / size.height, intoScreenPose(size.width / size.height, center, normal)),
+    [size.width, size.height, center, normal]
+  );
+
+  useFrame((s, dt) => {
+    const p = clamp01(state.p);
+    const sIdx = Math.min(N - 1, Math.max(0, Math.floor(p * N)));
+    const local = clamp01(p * N - sIdx);
+    const t0 = clamp01(p * N); // progress through the first scene
+
+    // 1. blank file: sketch -> lid opens -> materialises bottom to top
+    const open = smooth(0.02, 0.4, t0);
+    if (lid.current) lid.current.rotation.x = Math.PI / 2 - (CLOSED + (OPEN - CLOSED) * open);
+    clip.constant = -0.05 + smooth(0.3, 0.8, t0) * 2.6;
+    mats.wire.opacity = 1 - smooth(0.55, 0.88, t0);
+    const shadow = state.shadow?.children?.[0]?.material;
+    if (shadow) shadow.opacity = 0.6 * smooth(0.45, 0.85, t0);
+
+    // 3. layers float out of the screen, then slot back for the deploy
+    const sp = p * N;
+    const spread = smooth(2.05, 2.4, sp) * (1 - smooth(2.82, 3.08, sp));
+    api.current.layers?.(spread, s.clock.elapsedTime);
+
+    // camera and laptop turn
+    sample(keys, p, pose);
+    const aspect = size.width / size.height;
+    const k = Math.min(2.1, Math.max(1, 1.05 / aspect)); // portrait screens: step back
+    const last = smooth((N - 1 + 0.2) / N, 1, p); // the fly-in into the screen keeps its own fit
+    offset.copy(pose.pos).sub(pose.target).multiplyScalar(k + (1 - k) * last);
+    if (state.pointer && !state.touch) {
+      par.current.x += (state.pointer.x - par.current.x) * Math.min(1, dt * 3);
+      par.current.y += (state.pointer.y - par.current.y) * Math.min(1, dt * 3);
+      const amt = 1 - last;
+      offset.x += par.current.x * 0.35 * amt;
+      offset.y += par.current.y * 0.2 * amt;
+    }
+    camera.position.copy(pose.target).add(offset);
+    look.copy(pose.target);
+    camera.lookAt(look);
+    if (Math.abs(camera.fov - pose.fov) > 0.01) {
+      camera.fov = pose.fov;
+      camera.updateProjectionMatrix();
+    }
+    if (root.current) root.current.rotation.y = pose.rotY;
+
+    // the display
+    const kind = SCENES[sIdx].screen;
+    const blink = Math.floor(s.clock.elapsedTime * 1.8) % 2;
+    const key = `${kind}|${Math.round(local * 800)}|${blink}|${assets.version}`;
+    if (key !== screen.key) {
+      screen.key = key;
+      drawScreen(screen.ctx, kind, local, s.clock.elapsedTime, assets.images);
+      screen.tex.needsUpdate = true;
+    }
+  });
+
+  return (
+    <group ref={root}>
+      {/* base */}
+      <mesh geometry={geo.base} material={mats.alu} position={[0, BASE.h / 2, 0]} castShadow />
+      <mesh material={mats.well} position={[0, BASE.h + 0.0005, -0.3]} rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[2.86, 1.2]} />
+      </mesh>
+      <Keyboard mats={mats} />
+      <mesh geometry={geo.pad} material={mats.pad} position={[0, BASE.h + 0.002, 0.62]} />
+      <mesh material={mats.aluDark} position={HINGE.toArray()} rotation-z={Math.PI / 2}>
+        <cylinderGeometry args={[0.045, 0.045, 2.5, 24]} />
+      </mesh>
+      {/* sketch lines */}
+      <lineSegments geometry={geo.baseEdges} material={mats.wire} position={[0, BASE.h / 2, 0]} />
+      <lineSegments
+        geometry={geo.padEdges}
+        material={mats.wire}
+        position={[0, BASE.h + 0.004, 0.62]}
+        rotation-x={-Math.PI / 2}
+      />
+      <lineSegments
+        geometry={geo.wellEdges}
+        material={mats.wire}
+        position={[0, BASE.h + 0.004, -0.3]}
+        rotation-x={-Math.PI / 2}
+      />
+      {/* lid, hinged at the back edge; built upright, rotated open */}
+      <group ref={lid} position={HINGE.toArray()}>
+        <mesh geometry={geo.lid} material={mats.alu} position={[0, LID.h / 2, -LID.t / 2]} castShadow />
+        <mesh material={mats.bezel} position={[0, LID.h / 2, 0.0015]}>
+          <planeGeometry args={[LID.w - 0.08, LID.h - 0.08]} />
+        </mesh>
+        <mesh material={screen.mat} position={[0, SCREEN.y, 0.003]}>
+          <planeGeometry args={[SCREEN.w, SCREEN.h]} />
+        </mesh>
+        <mesh material={mats.glass} position={[0, LID.h / 2, 0.005]}>
+          <planeGeometry args={[LID.w - 0.08, LID.h - 0.08]} />
+        </mesh>
+        <lineSegments geometry={geo.lidEdges} material={mats.wire} position={[0, LID.h / 2, -LID.t / 2]} />
+        <lineSegments geometry={geo.screenEdges} material={mats.wire} position={[0, SCREEN.y, 0.006]} />
+        <Layers api={api} />
+      </group>
+    </group>
+  );
+}
+
+// ------------------------------------------------------------------ studio
+
+function Studio({ lite, state }) {
+  return (
+    <>
+      <Environment resolution={256} frames={1}>
+        {/* soft box overhead, warm key on the left, cool rim on the right, low front fill */}
+        <Lightformer intensity={2.2} position={[0, 6, -1]} rotation-x={Math.PI / 2} scale={[10, 6, 1]} />
+        <Lightformer intensity={3} color="#ffd9b0" position={[-6, 2.5, 2]} rotation-y={Math.PI / 2} scale={[4, 6, 1]} />
+        <Lightformer intensity={2.2} color="#a9c8ff" position={[6, 2, -2]} rotation-y={-Math.PI / 2} scale={[3, 5, 1]} />
+        <Lightformer intensity={0.8} position={[0, 1, 8]} scale={[10, 2, 1]} />
+      </Environment>
+      <directionalLight position={[-3, 6, 4]} intensity={1.1} color="#fff2e2" />
+      <ContactShadows
+        ref={(g) => (state.shadow = g)}
+        position={[0, 0.001, 0]}
+        scale={9}
+        blur={2.6}
+        far={3}
+        opacity={0.6}
+        resolution={lite ? 256 : 512}
+        color="#000000"
+      />
+    </>
+  );
+}
+
+export default function StoryScene({ state, assets, lite, active }) {
+  return (
+    <Canvas
+      frameloop={active ? 'always' : 'never'}
+      dpr={lite ? [1, 1.25] : [1, 1.75]}
+      gl={{ antialias: lite, alpha: true, powerPreference: 'high-performance' }}
+      camera={{ position: START.pos, fov: 30, near: 0.05, far: 60 }}
+      onCreated={({ gl }) => {
+        gl.localClippingEnabled = true;
+        gl.toneMapping = THREE.AgXToneMapping;
+        gl.toneMappingExposure = 1.05;
+      }}
+    >
+      <Studio lite={lite} state={state} />
+      <Laptop state={state} assets={assets} />
+      {!lite && (
+        <EffectComposer multisampling={4}>
+          <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.85} luminanceSmoothing={0.2} />
+          <Vignette offset={0.25} darkness={0.55} />
+          <Noise opacity={0.028} premultiply />
+          <ToneMapping mode={ToneMappingMode.AGX} />
+        </EffectComposer>
+      )}
+    </Canvas>
+  );
+}
