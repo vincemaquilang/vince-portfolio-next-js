@@ -10,6 +10,7 @@ import { Bloom, EffectComposer, N8AO, Noise, ToneMapping, Vignette } from '@reac
 import { ToneMappingMode } from 'postprocessing';
 import { LAYERS, SCENES } from './storyData';
 import { drawScreen } from './screen';
+import AICore from './AICore';
 
 // The laptop for the "From blank file to production" scroll story. DevStory owns the
 // scroll; this reads `state.p` (0..1, smoothed) every frame and poses everything from it.
@@ -25,6 +26,7 @@ const HINGE = new THREE.Vector3(0, BASE.h, -BASE.d / 2 + 0.03);
 const OPEN = 105 * DEG;
 const CLOSED = 1.2 * DEG;
 const TEX = { w: 1600, h: 1000 };
+const CORE_HOVER = [1.05, 1.62, 0.35]; // where the AI core hovers, beside the screen
 const HDRI = '/story/studio_small_09_1k.hdr'; // Poly Haven, CC0
 
 RectAreaLightUniformsLib.init(); // the screen lights the keyboard
@@ -545,7 +547,7 @@ function Layers({ api }) {
 
 // ------------------------------------------------------------------ laptop
 
-function Laptop({ state, assets }) {
+function Laptop({ state, assets, lite }) {
   const clip = useMemo(() => new THREE.Plane(new THREE.Vector3(0, -1, 0), 10), []);
   const mats = useMaterials(clip);
   const root = useRef();
@@ -624,6 +626,7 @@ function Laptop({ state, assets }) {
     const n = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
     return { center: c, normal: n };
   }, []);
+  const coreFrom = useMemo(() => center.toArray(), [center]);
 
   const keys = useMemo(
     () => keyframes(size.width / size.height, intoScreenPose(size.width / size.height, center, normal)),
@@ -721,6 +724,8 @@ function Laptop({ state, assets }) {
         <planeGeometry args={[2.86, 1.2]} />
       </mesh>
       <Keyboard mats={mats} clip={clip} />
+      {/* AI scene: the holographic core rises out of the screen and hovers beside it */}
+      <AICore state={state} from={coreFrom} hover={CORE_HOVER} lite={lite} />
       <mesh geometry={geo.pad} material={mats.pad} position={[0, BASE.h + 0.002, 0.62]} />
       <mesh geometry={geo.hinge} material={mats.aluDark} position={HINGE.toArray()} />
       {/* ports: two USB-C on the left, headphone jack on the right */}
@@ -824,7 +829,7 @@ export default function StoryScene({ state, assets, lite, active }) {
       }}
     >
       <Studio lite={lite} state={state} />
-      <Laptop state={state} assets={assets} />
+      <Laptop state={state} assets={assets} lite={lite} />
       {!lite && (
         <EffectComposer multisampling={4}>
           <N8AO aoRadius={0.3} distanceFalloff={0.5} intensity={2.2} quality="medium" halfRes />

@@ -100,8 +100,8 @@ function cursor(ctx, x, y, h, time) {
 
 const KEYWORDS = {
   sql: /^(SELECT|FROM|JOIN|ON|WHERE|AND|OR|BETWEEN|ORDER|BY|AS|INNER|LEFT|GROUP|DATEADD)$/i,
-  cs: /^(public|private|async|await|var|new|return|class|void|static|readonly|using|Task|CancellationToken)$/,
-  ts: /^(export|class|constructor|private|public|const|let|return|import|from)$/,
+  cs: /^(public|private|async|await|var|new|return|class|void|static|readonly|using|if|else|foreach|in|this|true|false|null|int|string|decimal|bool)$/,
+  ts: /^(export|default|function|class|constructor|private|public|const|let|return|import|from)$/,
 };
 
 function tokenColor(lang, tok) {

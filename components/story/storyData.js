@@ -17,14 +17,14 @@ export const SCENES = [
     label: 'Code',
     screen: 'code',
     title: ['I write the code', 'behind the business.'],
-    body: '7+ years building and maintaining web applications in C#, ASP.NET, .NET 8, SQL Server, Angular and SvelteKit.',
+    body: '7+ years building and maintaining web applications in C#, ASP.NET, .NET 8, SQL Server, React and SvelteKit.',
   },
   {
     id: 'layers',
     label: 'Architecture',
     screen: 'app',
     title: ['From the database', 'to the pixels.'],
-    body: 'Data in SQL Server, logic in C# and .NET, APIs in ASP.NET Web API, interfaces in Angular. I work on every layer, and on what connects them.',
+    body: 'Data in SQL Server, logic in C# and .NET, APIs in ASP.NET Web API, interfaces in React and SvelteKit. I work on every layer, and on what connects them.',
   },
   {
     id: 'ship',
@@ -68,24 +68,28 @@ export const STORY_PROJECTS = portfolioItems
     tags: p.tags || [],
   }));
 
-// Typed in the editor during the Code scene: three files, one after another.
+// Typed in the editor during the Code scene: three C# files, one after another.
 // Original example code in the style of the stack, not taken from any client project.
 export const CODE_FILES = [
   {
-    name: 'ResidentBalances.sql',
-    lang: 'sql',
-    code: `-- Residents with rent due in the next 7 days
-SELECT r.ResidentId,
-       r.FullName,
-       l.LotNumber,
-       b.AmountDue,
-       b.DueDate
-FROM   Residents r
-JOIN   Leases   l ON l.ResidentId = r.ResidentId
-JOIN   Balances b ON b.LeaseId    = l.LeaseId
-WHERE  b.DueDate BETWEEN @Today
-       AND DATEADD(day, 7, @Today)
-ORDER  BY b.DueDate;`,
+    name: 'BalanceService.cs',
+    lang: 'cs',
+    code: `// Residents with rent due in the next 7 days
+public async Task<List<BalanceDue>> GetDueThisWeekAsync()
+{
+    var today = DateTime.Today;
+
+    return await _db.Balances
+        .Where(b => b.DueDate >= today
+                 && b.DueDate <= today.AddDays(7))
+        .OrderBy(b => b.DueDate)
+        .Select(b => new BalanceDue(
+            b.Lease.Resident.FullName,
+            b.Lease.LotNumber,
+            b.AmountDue,
+            b.DueDate))
+        .ToListAsync();
+}`,
   },
   {
     name: 'NightlySync.cs',
@@ -107,19 +111,23 @@ ORDER  BY b.DueDate;`,
 }`,
   },
   {
-    name: 'dashboard.component.ts',
-    lang: 'ts',
-    code: `@Component({
-  selector: 'app-dashboard',
-  templateUrl: './dashboard.component.html',
-})
-export class DashboardComponent {
-  residents$ = this.api.get<Resident[]>('/api/residents');
-  dueThisWeek$ = this.residents$.pipe(
-    map(list => list.filter(r => r.daysUntilDue <= 7))
-  );
+    name: 'ResidentsController.cs',
+    lang: 'cs',
+    code: `[ApiController]
+[Route("api/residents")]
+public class ResidentsController : ControllerBase
+{
+    private readonly BalanceService _balances;
 
-  constructor(private api: ApiService) {}
+    public ResidentsController(BalanceService balances)
+        => _balances = balances;
+
+    [HttpGet("due-this-week")]
+    public async Task<IActionResult> DueThisWeek()
+    {
+        var due = await _balances.GetDueThisWeekAsync();
+        return due.Count == 0 ? NoContent() : Ok(due);
+    }
 }`,
   },
 ];
@@ -150,7 +158,7 @@ export const AI_LOCAL = {
 
 // The four layers that float out of the screen in the Architecture scene, front to back
 export const LAYERS = [
-  { name: 'UI', tech: 'Angular · SvelteKit · React', color: '#e2983d' },
+  { name: 'UI', tech: 'React · SvelteKit', color: '#e2983d' },
   { name: 'API', tech: 'ASP.NET Web API · REST', color: '#5fb3ff' },
   { name: 'Logic', tech: 'C# · .NET 8 · Polly', color: '#9d8cff' },
   { name: 'Data', tech: 'SQL Server · T-SQL', color: '#4fd1a5' },
