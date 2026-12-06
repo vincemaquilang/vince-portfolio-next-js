@@ -17,9 +17,15 @@
 .story-stage {
   position: sticky;
   top: 0;
+  /* 100vh is the *large* viewport on phones (address bar hidden), so the stage always
+     covers the whole screen; 100svh left a gap at the bottom once the bar slid away and
+     the hero (ID badge) showed through */
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
   overflow: hidden;
+  /* how much of the stage is hidden behind the browser's bars right now: the text and
+     the bottom bar keep clear of it, so they stay on screen while the bars are showing */
+  --story-hidden: 0px;
   background:
     radial-gradient(ellipse 70% 60% at 12% 100%, rgba(226, 152, 61, 0.26), transparent 60%),
     radial-gradient(ellipse 60% 50% at 85% 0%, rgba(140, 165, 210, 0.1), transparent 60%),
@@ -27,7 +33,12 @@
 }
 .story-canvas {
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--story-hidden) 0; /* laptop centred in the part you can see */
+}
+@supports (height: 100dvh) {
+  .story-stage {
+    --story-hidden: calc(100lvh - 100dvh);
+  }
 }
 .story-canvas canvas {
   touch-action: pan-y;
@@ -36,7 +47,7 @@
 /* ---- text beside the laptop ---- */
 .story-scene {
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--story-hidden) 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -90,7 +101,7 @@
   position: absolute;
   left: 6vw;
   right: 6vw;
-  bottom: 26px;
+  bottom: calc(26px + var(--story-hidden));
   display: flex;
   align-items: center;
   gap: 24px;
@@ -207,7 +218,7 @@ html.story-on #pp-nav {
   .story-hud {
     left: 22px;
     right: 22px;
-    bottom: 18px;
+    bottom: calc(18px + var(--story-hidden));
     gap: 14px;
   }
   .story-chapter {
