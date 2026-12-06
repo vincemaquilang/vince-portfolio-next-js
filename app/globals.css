@@ -138,22 +138,485 @@ body {
   white-space: nowrap;
 }
 
-/* Services: every card the same height (grid rows sized to the tallest card) */
-.services .row > .col-lg-4 {
+/* ------------------------------------------------------------------
+   Services: asymmetric bento grid (components/Services.jsx)
+   Desktop: 12 columns. Featured = 7 cols x 2 rows, medium = 5 cols,
+   supporting = 4 cols. Tablet: 2 columns. Phone: 1 column.
+   Hover/focus effects only animate transform and opacity (layers fade in).
+------------------------------------------------------------------- */
+.services-head {
+  max-width: 640px;
+}
+.services-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  color: #a85f12;
+  font: 600 13px/1.4 'Poppins', sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.services-eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: #e2983d;
+}
+#services .services-head h2 {
+  margin-bottom: 14px;
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.2;
+}
+.services-lead {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.services-bento {
+  --svc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  margin: 40px 0 30px;
+}
+.service-card {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
+  grid-column: span 4;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #efe6da;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(60, 40, 10, 0.04), 0 10px 28px -16px rgba(60, 40, 10, 0.18);
+  outline: none;
+  transition: transform 0.45s var(--svc-ease);
 }
-.services .services-item {
-  flex: 1;
+/* hover layer: warm glow, orange ring and a deeper shadow, faded in with opacity */
+.service-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 1px solid rgba(226, 152, 61, 0.6);
+  border-radius: inherit;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(226, 152, 61, 0.13), transparent 62%),
+    #fffcf8;
+  box-shadow: 0 2px 4px rgba(60, 40, 10, 0.05), 0 26px 44px -20px rgba(168, 95, 18, 0.38);
+  opacity: 0;
+  transition: opacity 0.45s ease;
 }
-@media (min-width: 992px) {
-  .services .row.mt-4 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-auto-rows: 1fr;
+/* orange accent line along the top edge */
+.service-card::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 24px;
+  right: 24px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, #e2983d, #f2c48d);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--svc-ease);
+}
+.service-card:hover,
+.service-card:focus-visible {
+  transform: translateY(-6px);
+}
+.service-card:hover::before,
+.service-card:focus-visible::before {
+  opacity: 1;
+}
+.service-card:hover::after,
+.service-card:focus-visible::after {
+  transform: scaleX(1);
+}
+.service-card:focus-visible {
+  outline: 2px solid #a85f12;
+  outline-offset: 4px;
+}
+
+/* illustration */
+.service-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  margin-bottom: 18px;
+}
+.service-art > img,
+.service-placeholder {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s var(--svc-ease);
+}
+.service-art > img {
+  object-fit: contain;
+}
+.service-card:hover .service-art > *,
+.service-card:focus-visible .service-art > * {
+  animation: service-float 3.4s ease-in-out infinite;
+}
+@keyframes service-float {
+  0%,
+  100% {
+    transform: translateY(-4px);
   }
-  .services .row.mt-4 > .col-lg-4 {
-    max-width: none;
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+/* SVG stand-in until the WebP render exists (components/ServiceArt.jsx):
+   dashed frame + file name so it's obvious what still has to be dropped in */
+.service-placeholder {
+  position: relative;
+  border: 1px dashed rgba(226, 152, 61, 0.35);
+  border-radius: 14px;
+  padding: 10px 10px 22px;
+}
+.service-placeholder svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.service-placeholder-label {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  padding: 1px 7px;
+  border: 1px dashed #d6c6b0;
+  border-radius: 6px;
+  background: rgba(255, 250, 242, 0.9);
+  color: #7a6f62;
+  font: 500 10px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* text */
+.service-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.service-no {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: #a85f12;
+  font: 600 13px/1 'Poppins', sans-serif;
+  letter-spacing: 0.12em;
+}
+.service-no::after {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+  transform: scaleX(0.6);
+  transform-origin: left;
+  transition: transform 0.45s var(--svc-ease);
+}
+.service-card:hover .service-no::after,
+.service-card:focus-visible .service-no::after {
+  transform: scaleX(1.6);
+}
+.service-title {
+  margin: 0 0 8px;
+  color: #222;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.service-text {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.service-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+.service-tags li {
+  position: relative;
+  isolation: isolate;
+  padding: 4px 11px;
+  border: 1px solid rgba(226, 152, 61, 0.4);
+  border-radius: 20px;
+  background: rgba(226, 152, 61, 0.07);
+  color: #5a5047;
+  font: 500 12px/1.5 'Poppins', sans-serif;
+  transition: transform 0.35s var(--svc-ease);
+  transition-delay: calc(var(--j, 0) * 40ms);
+}
+.service-tags li::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 1px solid rgba(226, 152, 61, 0.75);
+  border-radius: inherit;
+  background: rgba(226, 152, 61, 0.16);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  transition-delay: inherit;
+}
+.service-card:hover .service-tags li,
+.service-card:focus-visible .service-tags li {
+  transform: translateY(-2px);
+}
+.service-card:hover .service-tags li::before,
+.service-card:focus-visible .service-tags li::before {
+  opacity: 1;
+}
+
+/* featured: Full-Stack, the biggest card with a warm cream background */
+.service-card--featured {
+  grid-column: span 7;
+  grid-row: span 2;
+  padding: 30px;
+  border-color: #f0dfc6;
+  background: linear-gradient(160deg, #fffaf2 0%, #f9ecda 100%);
+}
+.service-card--featured .service-body {
+  flex: none;
+}
+.service-card--featured .service-art {
+  flex: 1;
+  height: auto;
+  min-height: 280px;
+  margin-bottom: 22px;
+}
+.service-card--featured .service-title {
+  font-size: 26px;
+}
+.service-card--featured .service-text {
+  max-width: 480px;
+  font-size: 16px;
+}
+
+/* medium: AI and Automation, illustration top right beside number + title,
+   description and tags full width below */
+.service-card--medium {
+  grid-column: span 5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46%;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas: 'no art' 'title art' 'text text' 'tags tags';
+  column-gap: 14px;
+}
+.service-card--medium .service-body {
+  display: contents;
+}
+.service-card--medium .service-art {
+  grid-area: art;
+  height: 130px;
+  margin: 0 0 14px;
+}
+.service-card--medium .service-no {
+  grid-area: no;
+  align-self: start;
+}
+.service-card--medium .service-title {
+  grid-area: title;
+  align-self: end;
+  margin-bottom: 14px;
+}
+.service-card--medium .service-text {
+  grid-area: text;
+}
+.service-card--medium .service-tags {
+  grid-area: tags;
+}
+
+/* entrance: cards are only hidden once ServicesReveal has armed the grid */
+.services-bento.is-waiting .service-card {
+  opacity: 0;
+}
+.services-bento.is-in .service-card {
+  animation: service-in 0.75s var(--svc-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes service-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+
+/* dark mode */
+.uone-dark .service-card {
+  border-color: rgba(255, 255, 255, 0.07);
+  background: #2a2a2b;
+  box-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.6);
+}
+.uone-dark .service-card::before {
+  background: radial-gradient(120% 90% at 100% 0%, rgba(226, 152, 61, 0.16), transparent 62%),
+    #2e2c2a;
+  box-shadow: 0 26px 44px -20px rgba(0, 0, 0, 0.75);
+}
+.uone-dark .service-card--featured {
+  border-color: rgba(226, 152, 61, 0.18);
+  background: linear-gradient(160deg, #302b25 0%, #29251f 100%);
+}
+.uone-dark .service-title {
+  color: #f4f4f4;
+}
+.uone-dark .services-eyebrow,
+.uone-dark .service-no {
+  color: #eeb26a;
+}
+.uone-dark .service-tags li {
+  color: #e6e0d8;
+  background: rgba(226, 152, 61, 0.12);
+}
+.uone-dark .service-card:focus-visible {
+  outline-color: #eeb26a;
+}
+.uone-dark .service-placeholder-label {
+  border-color: rgba(226, 152, 61, 0.35);
+  background: rgba(34, 34, 34, 0.85);
+  color: #cfc6ba;
+}
+
+/* tablet: two columns */
+@media (max-width: 991px) {
+  .services-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .service-card,
+  .service-card--medium {
+    grid-column: span 1;
+  }
+  /* medium cards are too narrow here for the side-by-side art: stack it on top */
+  .service-card--medium {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas: 'art' 'no' 'title' 'text' 'tags';
+  }
+  .service-card--medium .service-art {
+    height: 150px;
+    margin-bottom: 18px;
+  }
+  .service-card--medium .service-title {
+    align-self: start;
+    margin-bottom: 8px;
+  }
+  .service-card--featured .service-body,
+  .service-card--support:last-child .service-body {
+    flex: 1;
+    min-width: 0;
+  }
+  /* featured and the last card span the full width, illustration on the right */
+  .service-card--featured,
+  .service-card--support:last-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+  }
+  .service-card--featured .service-art,
+  .service-card--support:last-child .service-art {
+    order: 2;
+    flex: 0 0 42%;
+    min-height: 0;
+    height: 220px;
+    margin: 0;
+  }
+  .service-card--support:last-child .service-art {
+    height: 170px;
+  }
+  .service-card--featured .service-title {
+    font-size: 23px;
+  }
+}
+
+/* phones: one column, illustration on top */
+@media (max-width: 767px) {
+  .services-bento {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin-top: 30px;
+  }
+  .service-card--featured,
+  .service-card--support:last-child {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .service-card,
+  .service-card--featured {
+    padding: 22px;
+  }
+  .service-card--featured .service-art,
+  .service-card--support:last-child .service-art {
+    order: 0;
+    flex: none;
+    height: 200px;
+    margin-bottom: 18px;
+  }
+  .service-card--support:last-child .service-art {
+    height: 150px;
+  }
+  .services-lead {
+    font-size: 16px;
+  }
+}
+
+/* touch screens: no hover-only states, nothing is hidden behind hover */
+@media (hover: none) {
+  .service-card:hover {
+    transform: none;
+  }
+  .service-card:hover::before,
+  .service-card:hover .service-tags li::before {
+    opacity: 0;
+  }
+  .service-card:hover::after {
+    transform: scaleX(0);
+  }
+  .service-card:hover .service-art > * {
+    animation: none;
+  }
+  .service-card:hover .service-tags li {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-card,
+  .service-card::after,
+  .service-no::after,
+  .service-tags li {
+    transition: none;
+  }
+  .services-bento.is-in .service-card,
+  .service-card:hover .service-art > *,
+  .service-card:focus-visible .service-art > * {
+    animation: none;
+  }
+  .service-card:hover,
+  .service-card:focus-visible,
+  .service-card:hover .service-tags li,
+  .service-card:focus-visible .service-tags li {
+    transform: none;
   }
 }
 

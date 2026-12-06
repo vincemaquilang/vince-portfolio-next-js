@@ -21,8 +21,8 @@ const TARGETS = [
   {
     mode: 'drag',
     selector: [
-      '.section h3',
-      '.services-item',
+      '.section h3:not(.service-title)',
+      // services cards have their own staggered entrance (ServicesReveal.jsx)
       '.skills-group',
       '.works-filter',
       '.work-card',
