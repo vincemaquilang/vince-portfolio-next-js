@@ -1,4 +1,11 @@
-import { skills } from '../lib/data';
+import { skills, skillPaths } from '../lib/data';
+import { layoutSkills } from './skillsLayout';
+import SkillsConstellation from './SkillsConstellation';
+
+// Runs at build time (static export): the star-map layout is computed here so the
+// layout code never ships to the browser.
+const { clusters, ...stage } = layoutSkills(skills);
+const groups = skills.map(({ title, icon, note }) => ({ title, icon, note }));
 
 export default function Skills() {
   return (
@@ -19,23 +26,12 @@ export default function Skills() {
                 </div>
               </div>
             </div>
-            <div className="row mt-4 skills-grid">
-              {skills.map((group) => (
-                <div key={group.title} className="col-lg-4 col-md-6 text-left">
-                  <div className="skills-group">
-                    <h5 className="mb-3">
-                      <i className={`${group.icon} base-color`}></i>
-                      {group.title}
-                    </h5>
-                    <ul className="skills-tags">
-                      {group.items.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <SkillsConstellation
+              clusters={clusters}
+              groups={groups}
+              paths={skillPaths}
+              stage={stage}
+            />
           </div>
         </div>
       </div>
