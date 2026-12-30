@@ -361,7 +361,7 @@ function drawAI(ctx, t, time) {
   ctx.fillStyle = '#f3d9b6';
   q.forEach((l, i) => ctx.fillText(l, 760 - 36 - 446, 134 + i * 28));
   // streamed answer
-  const a = clamp01(t / 0.62);
+  const a = clamp01(t / 0.55);
   const shown = AI_CHAT.answer.slice(0, Math.floor(AI_CHAT.answer.length * a));
   const lines = wrap(ctx, shown, 600);
   const ay = 120 + qh + 20;
@@ -374,13 +374,35 @@ function drawAI(ctx, t, time) {
     const last = lines[lines.length - 1] || '';
     cursor(ctx, 62 + ctx.measureText(last).width, ay + 18 + (Math.max(1, lines.length) - 1) * 30, 24, 0);
   }
-  // right: local model terminal
+  // message box
+  ctx.fillStyle = C.bg;
+  roundRect(ctx, 36, DESIGN_H - 92, 688, 56, 28);
+  ctx.fill();
+  ctx.strokeStyle = '#3a3c46';
+  ctx.stroke();
+  ctx.fillStyle = C.dim;
+  ctx.fillText('Message the assistant…', 64, DESIGN_H - 58);
+  ctx.fillStyle = C.orange;
+  ctx.beginPath();
+  ctx.arc(696, DESIGN_H - 64, 19, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#1a1a1a';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(689, DESIGN_H - 65);
+  ctx.lineTo(696, DESIGN_H - 72);
+  ctx.lineTo(703, DESIGN_H - 65);
+  ctx.moveTo(696, DESIGN_H - 72);
+  ctx.lineTo(696, DESIGN_H - 56);
+  ctx.stroke();
+  ctx.lineWidth = 1;
+  // right: local model terminal, running while the answer streams in
   ctx.fillStyle = '#121317';
   ctx.fillRect(760, 0, DESIGN_W - 760, DESIGN_H);
   ctx.font = `15px ${MONO}`;
   ctx.fillStyle = C.dim;
   ctx.fillText('local model', 790, 46);
-  const b = clamp01((t - 0.55) / 0.4);
+  const b = clamp01((t - 0.2) / 0.5);
   ctx.font = `16px ${MONO}`;
   let y = 110;
   ctx.fillStyle = C.green;

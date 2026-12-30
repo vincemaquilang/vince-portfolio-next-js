@@ -9,7 +9,7 @@ Live: https://vincemaquilang.web.app · Repo: vincemaquilang/vince-portfolio-nex
   `app/globals.css` and `app/story.css`
 - Brand: orange `#e2983d`, Poppins headings, Muli body. Dark mode = `uone-dark` body class
   (sections get `.bg-dark`) — check both themes after any visual change
-- 3D: three, @react-three/fiber v9, @react-three/drei v10, @react-three/postprocessing v3,
+- 3D: three, @react-three/fiber v9, @react-three/drei v10,
   @react-three/rapier v2 (physics). Always lazy-load 3D
   with `next/dynamic` + `ssr:false` and fall back when `canUse3D()` is false
 
@@ -18,8 +18,9 @@ Live: https://vincemaquilang.web.app · Repo: vincemaquilang/vince-portfolio-nex
 - Sections: `components/Hero.jsx`, `Services`, `Skills`, `Portfolio`, `Resume`, `Contact`, `Footer`
 - Scroll story at the top of the page ("From blank file to production"): `components/story/*`.
   `storyData.js` = scene text, code snippets, terminal/AI lines; `screen.js` = 2D drawing of
-  the laptop display (also used by the still version); `StoryScene.jsx` = the 3D laptop,
-  studio lighting, architecture layers and camera path; `DevStory.jsx` = the pinned stage,
+  the laptop display (also used by the still version); `StoryScene.jsx` = materials,
+  studio lighting, architecture layers and camera path; `laptopModel.js` = the laptop's
+  dimensions, geometry and baked textures; `Desk.jsx` = the reflective desk; `DevStory.jsx` = the pinned stage,
   text, HUD and fallbacks. Styles in `app/story.css`. `?story=still` previews the still version
 - `components/siteReveal.js`: "page revealed" helper kept from the old intro gate; with no
   gate it just runs callbacks after their fallback delay
@@ -51,6 +52,10 @@ Live: https://vincemaquilang.web.app · Repo: vincemaquilang/vince-portfolio-nex
 - CursorCrew uses a scroll rect-scan, not IntersectionObserver: the clip-path on hidden
   targets makes Chrome report them as not intersecting
 - Lanyard drag uses pointer capture wrapped in try/catch (synthetic events throw)
+- No post-processing in the story: AO + bloom ran at ~12 fps on Intel UHD 630 vs ~55 without.
+  Keep shading baked (vertex colours, contact shadow texture) and re-measure after adding effects
+- The story canvas is see-through: additive materials need `premultipliedAlpha` and alpha 0, or
+  they paint black over the page
 - Rapier adds ~600 KB (brotli) to the lazy chunk; keep it out of the first load
 - `body` must not be a scroll container (`overflow: visible` in globals.css), or the story's
   `position: sticky` stage stops pinning
