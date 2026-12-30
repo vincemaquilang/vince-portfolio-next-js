@@ -59,7 +59,7 @@
 .story-title {
   display: flex;
   flex-direction: column;
-  max-width: 33vw;
+  max-width: 29vw;
   margin: 0;
   color: #f6efe6;
   font: 600 clamp(34px, 4.1vw, 64px) / 1.06 'Poppins', sans-serif;
@@ -70,7 +70,7 @@
   color: #e9aa5e;
 }
 .story-side {
-  max-width: 24vw;
+  max-width: 22vw; /* clear of the laptop's display */
 }
 .story-body {
   margin: 0;
