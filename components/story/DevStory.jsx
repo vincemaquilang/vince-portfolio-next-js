@@ -1,7 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Component, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import SceneBoundary from '../SceneBoundary';
 import canUse3D from '../canUse3D';
 import { SCENES, STORY_PROJECTS } from './storyData';
 import { drawScreen, loadScreenAssets, projectAt } from './screen';
@@ -20,19 +21,6 @@ const smooth = (a, b, v) => {
   return x * x * (3 - 2 * x);
 };
 const pad = (n) => String(n).padStart(2, '0');
-
-class SceneBoundary extends Component {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onFail();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
 
 function skipToPortfolio() {
   document.getElementById('home')?.scrollIntoView({ behavior: 'smooth' });

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { services, servicesIntro } from '../lib/data';
 import ServiceArt from './ServiceArt';
+import ServiceModel from './ServiceModel';
 import ServicesReveal from './ServicesReveal';
 
 // Runs at build time (static export): use the illustration once its file is in public/,
@@ -15,6 +16,11 @@ function hasImage(src) {
 }
 
 const IMAGE_SIZE = 640; // the WebP files are 640 x 640
+
+function Picture({ service: s }) {
+  if (!hasImage(s.image)) return <ServiceArt name={s.art} label={s.alt} file={s.image} />;
+  return <img src={s.image} alt={s.alt} width={IMAGE_SIZE} height={IMAGE_SIZE} loading="lazy" decoding="async" />;
+}
 
 export default function Services() {
   const { eyebrow, title, highlight, text } = servicesIntro;
@@ -48,20 +54,15 @@ export default function Services() {
                   tabIndex={0}
                   aria-labelledby={`service-${s.art}`}
                 >
-                  <div className="service-art">
-                    {hasImage(s.image) ? (
-                      <img
-                        src={s.image}
-                        alt={s.alt}
-                        width={IMAGE_SIZE}
-                        height={IMAGE_SIZE}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      <ServiceArt name={s.art} label={s.alt} file={s.image} />
-                    )}
-                  </div>
+                  {s.model ? (
+                    <ServiceModel label={s.alt}>
+                      <Picture service={s} />
+                    </ServiceModel>
+                  ) : (
+                    <div className="service-art">
+                      <Picture service={s} />
+                    </div>
+                  )}
                   <div className="service-body">
                     <span className="service-no" aria-hidden="true">
                       {s.no}
