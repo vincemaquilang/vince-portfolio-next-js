@@ -72,6 +72,8 @@ Run `git pull` on the other laptop before you start editing there too, so you do
 - `components/` — one React component per section (Hero, Services, Skills, Portfolio, Resume, Contact, Footer, etc.)
 - `components/story/` — the 3D scroll story at the top of the page (scene text, screen drawings, the laptop scene and the pinned scroll stage). Add `?story=still` to the URL to preview the still version shown with reduced motion
 - `components/Lanyard3D.jsx`, `LanyardScene.jsx` — the 3D ID badge on a lanyard in the hero (falls back to the CSS `Lanyard.jsx`)
+- `components/ServiceModel.jsx`, `ServiceModelScene.jsx` — the 3D Full-Stack card in Services (falls back to `public/service-fullstack.webp`)
+- `blender/services_scene.py` — builds and exports that card's 3D model with Blender 5.2 (output in `public/models/`)
 - `lib/data.js` — all site content (services, portfolio items, resume entries, socials). Edit content here.
 - `public/css`, `public/fonts` — original template styles and icon font
 - `public/images`, `public/docs` — project screenshots, photos and the downloadable CV

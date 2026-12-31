@@ -1,8 +1,9 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Lanyard from './Lanyard';
+import SceneBoundary from './SceneBoundary';
 import canUse3D from './canUse3D';
 import { whenRevealed } from './siteReveal';
 
@@ -15,19 +16,6 @@ const PX = 100; // keep in step with LanyardScene
 const CLASP_PX = 30;
 const ANCHOR_PX = -80; // strap anchor sits this far above the top of the section
 const NAME_ROOM = 150; // strap that must show below the header so the name on it is readable
-
-class SceneBoundary extends Component {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onFail();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
 
 function cardSize(vw) {
   if (vw <= 575) return { w: 200, h: 304 };

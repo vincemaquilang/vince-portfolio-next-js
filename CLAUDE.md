@@ -26,6 +26,9 @@ Live: https://vincemaquilang.web.app · Repo: vincemaquilang/vince-portfolio-nex
   gate it just runs callbacks after their fallback delay
 - 3D ID badge in the hero: `Lanyard3D.jsx` (picks 3D or CSS `Lanyard.jsx`),
   `LanyardScene.jsx` (Rapier rope physics), `lanyardTextures.js` (badge art drawn on canvas)
+- 3D Full-Stack card in Services: `ServiceModel.jsx` (loads it near the card, keeps the picture as
+  fallback), `ServiceModelScene.jsx` (animation, lights, mouse). Model: `public/models/`, built by
+  `blender/services_scene.py`; Draco decoder in `public/draco/`
 - Scroll "cursor crew" animation: `components/CursorCrew.jsx` (targets listed at the top)
 - Hosted demo projects: `public/projects/`
 
@@ -56,6 +59,9 @@ Live: https://vincemaquilang.web.app · Repo: vincemaquilang/vince-portfolio-nex
   Keep shading baked (vertex colours, contact shadow texture) and re-measure after adding effects
 - The story canvas is see-through: additive materials need `premultipliedAlpha` and alpha 0, or
   they paint black over the page
+- Blender models: run `blender -b --factory-startup --python blender/services_scene.py -- --glb x.glb
+  --shade x.webp` (Blender 5.2). webp files are cached for a year, so export as `services-2.*` and
+  update the paths in `ServiceModelScene.jsx`. Object names in the script are used by the animation
 - Rapier adds ~600 KB (brotli) to the lazy chunk; keep it out of the first load
 - `body` must not be a scroll container (`overflow: visible` in globals.css), or the story's
   `position: sticky` stage stops pinning
