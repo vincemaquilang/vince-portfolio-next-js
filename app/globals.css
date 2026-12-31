@@ -292,9 +292,21 @@ body {
   opacity: 0;
   visibility: hidden;
 }
+.service-canvas {
+  position: absolute;
+  inset: -12px 0 -8px;
+  width: 100%;
+  height: calc(100% + 20px);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.service-art.is-live > .service-canvas {
+  opacity: 1;
+}
+.service-card .service-art > .service-canvas,
 .service-card .service-art > .service-model,
 .service-card .service-art > .service-model-power {
-  animation: none !important; /* the scene has its own float */
+  animation: none !important; /* the 3D has its own movement */
 }
 .service-model-power {
   position: absolute;

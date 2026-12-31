@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { services, servicesIntro } from '../lib/data';
 import ServiceArt from './ServiceArt';
+import ServiceCard3D from './ServiceCard3D';
 import ServiceModel from './ServiceModel';
 import ServicesReveal from './ServicesReveal';
 
@@ -20,6 +21,20 @@ const IMAGE_SIZE = 640; // the WebP files are 640 x 640
 function Picture({ service: s }) {
   if (!hasImage(s.image)) return <ServiceArt name={s.art} label={s.alt} file={s.image} />;
   return <img src={s.image} alt={s.alt} width={IMAGE_SIZE} height={IMAGE_SIZE} loading="lazy" decoding="async" />;
+}
+
+// The picture is always there as the fallback; `model` says how its 3D version behaves
+function Art({ service: s }) {
+  const picture = <Picture service={s} />;
+  if (s.model === 'live') return <ServiceModel label={s.alt}>{picture}</ServiceModel>;
+  if (s.model === 'hover') {
+    return (
+      <ServiceCard3D name={s.art} label={s.alt}>
+        {picture}
+      </ServiceCard3D>
+    );
+  }
+  return <div className="service-art">{picture}</div>;
 }
 
 export default function Services() {
@@ -54,15 +69,7 @@ export default function Services() {
                   tabIndex={0}
                   aria-labelledby={`service-${s.art}`}
                 >
-                  {s.model ? (
-                    <ServiceModel label={s.alt}>
-                      <Picture service={s} />
-                    </ServiceModel>
-                  ) : (
-                    <div className="service-art">
-                      <Picture service={s} />
-                    </div>
-                  )}
+                  <Art service={s} />
                   <div className="service-body">
                     <span className="service-no" aria-hidden="true">
                       {s.no}
